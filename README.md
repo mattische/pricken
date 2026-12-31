@@ -10,7 +10,7 @@ Sällskapsspel på världskartan. En fråga visas, alla sätter sin markör på 
 2. De andra skannar QR-koden, öppnar länken eller skriver spelkoden. Varje mobil är en spelare eller ett par och får en egen färg (högst 8).
 3. TV:n: öppna sidan i TV:ns webbläsare (eller en dator på HDMI), skriv koden och välj *Visa på TV*.
 4. Tryck på kartan för att sätta markören. Den går att flytta tills tiden är ute.
-5. När tiden är ute syns allas markörer. Spelledaren trycker *Visa svar*. Närmast får 1 poäng.
+5. När tiden är ute syns allas markörer. Spelledaren trycker *Visa svar*. Närmast får 1 poäng, och alla skärmar visar hur nära var och en kom och hur poängen står.
 
 En spelledare som inte spelar själv ser svaret hela tiden. En som spelar med ser det samtidigt som alla andra.
 

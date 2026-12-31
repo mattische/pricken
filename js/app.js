@@ -27,22 +27,30 @@ const me = () => S?.teams.find(t => myId && t.tag === G.tagOf(myId));
 
 /* ---------- Rita ---------- */
 
-function teamList(ul, teams, inGame) {
+const kmText = r => r ? `${r.km.toLocaleString('sv', { maximumFractionDigits: r.km < 100 ? 1 : 0 })} km` : 'inget svar';
+
+// En rad per lag: färgad siffra, namn och sedan [klass, text] från extra(lag).
+function teamList(ul, teams, extra = () => [], marked = () => false) {
   ul.textContent = '';
   ul.append(...teams.map(t => {
-    const li = document.createElement('li'), r = S.results.find(r => r.n === t.n);
+    const li = document.createElement('li');
     const add = (cls, text) => { const s = document.createElement('span'); s.className = cls; s.textContent = text; li.append(s); return s; };
     const n = add('n', t.n);
     n.style.background = COLORS[t.n - 1]; n.style.color = inkOn(t.n);
     add('name' + (t.n === me()?.n ? ' me' : ''), t.name);
-    if (inGame) {
-      if (S.phase === 'question') add('km', t.placed ? '✓ klar' : '…');
-      if (S.phase === 'reveal') add('km', r ? `${r.km.toLocaleString('sv', { maximumFractionDigits: r.km < 100 ? 1 : 0 })} km` : 'ingen markör');
-      add('score', `${t.score} p`);
-      if (r?.won) li.className = 'won';
-    }
+    for (const [cls, text] of extra(t)) add(cls, text);
+    if (marked(t)) li.className = 'won';
     return li;
   }));
+}
+
+function summary() {
+  const result = t => S.results.find(r => r.n === t.n);
+  const byKm = S.teams.slice().sort((a, b) => (result(a)?.km ?? 1e9) - (result(b)?.km ?? 1e9));
+  const top = Math.max(...S.teams.map(t => t.score));
+  teamList($('answers'), byKm, t => [['km', kmText(result(t))], ['plus', result(t)?.won ? '+1' : '']], t => result(t)?.won);
+  teamList($('standings'), S.teams.slice().sort((a, b) => b.score - a.score), t => [['score', `${t.score} p`]], t => top > 0 && t.score === top);
+  $('target').textContent = `först till ${S.target}`;
 }
 
 function render() {
@@ -57,7 +65,7 @@ function render() {
 
   if (S.phase === 'lobby') {
     show('lobby');
-    teamList($('lobbyTeams'), S.teams, false);
+    teamList($('lobbyTeams'), S.teams);
     $('start').hidden = role !== 'host';
     $('start').disabled = !S.teams.length;
     $('lobbyStatus').textContent = !S.teams.length ? 'Ingen har gått med än.' : role === 'host' ? '' : 'Väntar på att spelledaren startar.';
@@ -79,14 +87,18 @@ function render() {
     S.phase === 'pins' ? (role === 'host' ? 'Tiden är ute.' : 'Tiden är ute. Spelledaren visar snart svaret.') :
     canPlace ? (me().placed || myPin ? 'Markören är satt. Tryck på kartan för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
     `Först till ${S.target} poäng vinner.`;
-  const order = n => { const i = S.results.findIndex(r => r.n === n); return i < 0 ? 99 : i; };
-  teamList($('teams'), S.phase === 'reveal' ? S.teams.slice().sort((a, b) => order(a.n) - order(b.n)) : S.teams, true);
+  const revealed = S.phase === 'reveal';
+  $('game').classList.toggle('reveal', revealed);
+  $('summary').hidden = !revealed;
+  $('teams').hidden = revealed;
+  if (revealed) summary();
+  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? '✓ klar' : '…']] : []), ['score', `${t.score} p`]]);
   $('hostRow').hidden = role !== 'host';
   $('hostNext').textContent = { question: 'Avsluta tiden nu', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
 
   map.onPlace = canPlace ? place : null;
   map.pins = S.phase === 'question' ? (myPin && me() ? [{ ...myPin, n: me().n }] : [])
-    : Object.entries(S.pins).map(([n, p]) => ({ ...p, n: +n }));
+    : Object.entries(S.pins).map(([n, p]) => ({ ...p, n: +n, label: S.teams.find(t => t.n === +n)?.name }));
   map.answer = answer && { lat: answer.lat, lon: answer.lon };
   const key = S.nr + S.phase;
   if (key !== drawn) {

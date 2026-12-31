@@ -61,6 +61,7 @@ export class WorldMap {
     this.draw();
   }
   get k() { return Math.min(this.w / W, this.h / H) * this.zoom; }
+  get size() { return Math.max(11, Math.min(20, Math.min(this.w, this.h) / 38)); }
   resize() {
     const d = this.d = Math.min(2, devicePixelRatio || 1);
     this.w = this.c.clientWidth || 1; this.h = this.c.clientHeight || 1;
@@ -89,7 +90,7 @@ export class WorldMap {
       const xs = points.map(p => X(p.lon)), ys = points.map(p => Y(p.lat));
       const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
       this.cx = (x0 + x1) / 2; this.cy = (y0 + y1) / 2;
-      const pad = 110;
+      const pad = Math.max(110, this.size * 7.5); // plats för hela markören
       const k = Math.min(Math.max(60, this.w - pad) / Math.max(x1 - x0, .15), Math.max(60, this.h - pad) / Math.max(y1 - y0, .15));
       this.zoom = k / this.k;
     }
@@ -158,9 +159,10 @@ export class WorldMap {
     }
     ctx.restore();
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    const size = Math.max(11, Math.min(20, Math.min(w, h) / 38));
+    const { size } = this;
     if (this.answer) for (const p of this.pins) this.line(p, this.answer, size);
     for (const p of [...this.pins].sort((a, b) => b.lat - a.lat)) this.pin(p, size);
+    this.labels(size);
     if (this.answer) this.target(this.answer, size);
     if (this.cross && this.onPlace) {
       ctx.strokeStyle = '#20262b'; ctx.lineWidth = 2; ctx.beginPath();
@@ -183,6 +185,23 @@ export class WorldMap {
     ctx.fillStyle = COLORS[p.n - 1]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = inkOn(p.n); ctx.font = `700 ${r * 1.2}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(p.n, x, cy + 1);
+  }
+  // Namn vid markörerna, men bara där de får plats utan att täcka något. Listan visar alltid alla.
+  labels(r) {
+    const { ctx } = this;
+    const taken = this.pins.map(p => { const [x, y] = this.toScreen(p); return [x - r, y - r * 3, r * 2, r * 3]; });
+    if (this.answer) { const [x, y] = this.toScreen(this.answer); taken.push([x - r, y - r, r * 2, r * 2]); }
+    ctx.font = `700 ${r * 1.2}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const p of this.pins) {
+      if (!p.label) continue;
+      const [px, py] = this.toScreen(p), w = ctx.measureText(p.label).width, h = r * 1.5, y = py - r * 2.75;
+      const x = [px + r * 1.4, px - r * 1.4 - w].find(x => x > 2 && x + w < this.w - 2 &&
+        !taken.some(b => x < b[0] + b[2] && b[0] < x + w && y < b[1] + b[3] && b[1] < y + h));
+      if (x === undefined) continue;
+      taken.push([x, y, w, h]);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = r / 2.5; ctx.strokeText(p.label, x, y + h / 2);
+      ctx.fillStyle = '#20262b'; ctx.fillText(p.label, x, y + h / 2);
+    }
   }
   target(a, r) {
     const { ctx } = this, [x, y] = this.toScreen(a);
