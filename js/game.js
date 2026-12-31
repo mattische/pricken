@@ -1,0 +1,88 @@
+// Spelets regler. Körs bara hos spelledaren och rör varken nät eller skärm.
+export const MAX_TEAMS = 8;
+export const GRACE_MS = 800; // markörer som skickades i sista sekunden ska hinna fram
+
+export const tagOf = id => id.split('.')[0];
+
+export function km(a, b) {
+  const r = Math.PI / 180;
+  const h = Math.sin((b.lat - a.lat) * r / 2) ** 2 +
+    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.min(1, Math.sqrt(h))) * 10) / 10;
+}
+
+export function pool(questions, { level, categories }) {
+  return questions.filter(q => categories.includes(q.kategori) && (level === 0 || q.niva === level));
+}
+
+export function newGame(code, settings, used = []) {
+  return { code, settings, used, phase: 'lobby', teams: [], pins: {}, q: null, nr: 0, endsAt: 0, results: [], winner: null };
+}
+
+export function join(g, id, name) {
+  if (typeof id !== 'string' || !/^\w{6,}\.\w{6,}$/.test(id) || typeof name !== 'string') return false;
+  name = name.trim().slice(0, 20);
+  if (!name || g.teams.length >= MAX_TEAMS || g.teams.some(t => tagOf(t.id) === tagOf(id))) return false;
+  g.teams.push({ id, n: g.teams.length + 1, name, score: 0 });
+  return true;
+}
+
+export function placePin(g, id, nr, pin, now) {
+  const team = g.teams.find(t => t.id === id);
+  if (!team || g.phase !== 'question' || nr !== g.nr || now > g.endsAt + GRACE_MS) return false;
+  const { lat, lon } = pin ?? {};
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
+  const old = g.pins[team.n];
+  if (old && old.lat === lat && old.lon === lon) return false;
+  g.pins[team.n] = { lat, lon };
+  return true;
+}
+
+export function nextQuestion(g, questions, now, random = Math.random) {
+  const all = pool(questions, g.settings);
+  let left = all.filter(q => !g.used.includes(q.fraga));
+  if (!left.length) { // alla frågor i urvalet är ställda: börja om
+    g.used = g.used.filter(f => !all.some(q => q.fraga === f));
+    left = all;
+  }
+  g.q = left[Math.floor(random() * left.length)];
+  g.used.push(g.q.fraga);
+  Object.assign(g, { phase: 'question', nr: g.nr + 1, pins: {}, results: [], endsAt: now + g.settings.seconds * 1000 });
+}
+
+export function closeTime(g) {
+  if (g.phase === 'question') g.phase = 'pins';
+}
+
+export function reveal(g) {
+  if (g.phase !== 'pins') return;
+  g.phase = 'reveal';
+  g.results = g.teams.filter(t => g.pins[t.n])
+    .map(t => ({ n: t.n, km: km(g.pins[t.n], g.q) })).sort((a, b) => a.km - b.km);
+  for (const r of g.results) {
+    r.won = r.km === g.results[0].km;
+    if (r.won) g.teams.find(t => t.n === r.n).score++;
+  }
+  const top = Math.max(0, ...g.teams.map(t => t.score));
+  const leaders = g.teams.filter(t => t.score === top);
+  if (top >= g.settings.target && leaders.length === 1) g.winner = leaders[0].n;
+}
+
+export function rematch(g) {
+  for (const t of g.teams) t.score = 0;
+  Object.assign(g, { phase: 'lobby', pins: {}, q: null, results: [], winner: null });
+}
+
+// Det enda som skickas till de andra skärmarna: svar och markörer följer med först när de får synas.
+export function publicState(g, now) {
+  const shown = g.phase === 'reveal';
+  return {
+    phase: g.phase, nr: g.nr, target: g.settings.target, seconds: g.settings.seconds, winner: g.winner,
+    left: g.phase === 'question' ? Math.max(0, g.endsAt - now) : 0,
+    teams: g.teams.map(t => ({ tag: tagOf(t.id), n: t.n, name: t.name, score: t.score, placed: !!g.pins[t.n] })),
+    q: g.q && { fraga: g.q.fraga, kategori: g.q.kategori, under: g.q.under, niva: g.q.niva },
+    pins: shown || g.phase === 'pins' ? g.pins : {},
+    answer: shown ? { svar: g.q.svar, lat: g.q.lat, lon: g.q.lon } : null,
+    results: g.results,
+  };
+}

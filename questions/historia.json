@@ -1,0 +1,32 @@
+{
+  "kategori": "Historia",
+  "fragor": [
+    {"niva":1,"under":"Antiken","fraga":"Var ligger Pompeji, staden som begravdes av ett vulkanutbrott år 79?","svar":"Vid Neapel, Italien","plats":"Pompeii","lat":40.75,"lon":14.4861},
+    {"niva":1,"under":"Antiken","fraga":"Var står Colosseum?","svar":"Rom, Italien","plats":"Colosseum","lat":41.8903,"lon":12.4922},
+    {"niva":1,"under":"Forntid","fraga":"Var står Keopspyramiden?","svar":"Giza, Egypten","plats":"Great Pyramid of Giza","lat":29.9792,"lon":31.1342},
+    {"niva":1,"under":"Forntid","fraga":"Var står Stonehenge?","svar":"Södra England","plats":"Stonehenge","lat":51.1789,"lon":-1.8261},
+    {"niva":1,"under":"Kalla kriget","fraga":"I vilken stad föll muren den 9 november 1989?","svar":"Berlin, Tyskland","plats":"Berlin","lat":52.52,"lon":13.405},
+    {"niva":1,"under":"Andra världskriget","fraga":"Över vilken stad fälldes den första atombomben i krig?","svar":"Hiroshima, Japan","plats":"Hiroshima","lat":34.3914,"lon":132.4519},
+    {"niva":1,"under":"Revolutioner","fraga":"Var stormades Bastiljen 1789?","svar":"Paris, Frankrike","plats":"Place de la Bastille","lat":48.8531,"lon":2.3692},
+    {"niva":1,"under":"USA","fraga":"I vilken stad mördades president John F. Kennedy 1963?","svar":"Dallas, USA","plats":"Dallas","lat":32.7792,"lon":-96.8089},
+    {"niva":1,"under":"Ryssland","fraga":"Var ligger Kreml, tsarernas gamla borg vid Röda torget?","svar":"Moskva, Ryssland","plats":"Moscow Kremlin","lat":55.7517,"lon":37.6178},
+    {"niva":2,"under":"Sjöfart","fraga":"I vilken stad byggdes Titanic?","svar":"Belfast, Nordirland","plats":"Belfast","lat":54.5967,"lon":-5.93},
+    {"niva":2,"under":"Första världskriget","fraga":"I vilken stad mördades ärkehertig Franz Ferdinand 1914?","svar":"Sarajevo, Bosnien och Hercegovina","plats":"Sarajevo","lat":43.8564,"lon":18.4131},
+    {"niva":2,"under":"Napoleon","fraga":"Var ligger Waterloo, där Napoleon besegrades 1815?","svar":"Strax söder om Bryssel, Belgien","plats":"Waterloo, Belgium","lat":50.7175,"lon":4.3979},
+    {"niva":2,"under":"Svensk historia","fraga":"Var ligger Poltava, där Karl XII:s armé besegrades 1709?","svar":"Poltava, Ukraina","plats":"Poltava","lat":49.5894,"lon":34.5514},
+    {"niva":2,"under":"Forntid","fraga":"Var ligger inkastaden Machu Picchu?","svar":"Anderna, Peru","plats":"Machu Picchu","lat":-13.1633,"lon":-72.5456},
+    {"niva":2,"under":"Olyckor","fraga":"Var låg kärnkraftverket som havererade i april 1986?","svar":"Tjernobyl, Ukraina","plats":"Chernobyl Nuclear Power Plant","lat":51.3892,"lon":30.0994},
+    {"niva":2,"under":"Apartheid","fraga":"På vilken ö satt Nelson Mandela fängslad i 18 år?","svar":"Robben Island, Sydafrika","plats":"Robben Island","lat":-33.805,"lon":18.37},
+    {"niva":2,"under":"Medeltiden","fraga":"Var ligger staden som förr hette Konstantinopel?","svar":"Istanbul, Turkiet","plats":"Istanbul","lat":41.0136,"lon":28.955},
+    {"niva":2,"under":"Andra världskriget","fraga":"Var ligger Pearl Harbor, som anfölls i december 1941?","svar":"Oahu, Hawaii","plats":"Pearl Harbor","lat":21.3679,"lon":-157.9771},
+    {"niva":3,"under":"Vikingar","fraga":"Var i Nordamerika har man grävt ut en nordisk bosättning från vikingatiden?","svar":"L'Anse aux Meadows, Newfoundland, Kanada","plats":"L'Anse aux Meadows","lat":51.5964,"lon":-55.5333},
+    {"niva":3,"under":"Sjöfart","fraga":"På vilken ö gömde sig myteristerna från Bounty?","svar":"Pitcairn, Stilla havet","plats":"Pitcairn Islands","lat":-25.0667,"lon":-130.1},
+    {"niva":3,"under":"Napoleon","fraga":"På vilken ö dog Napoleon 1821?","svar":"Sankt Helena, södra Atlanten","plats":"Saint Helena","lat":-15.965,"lon":-5.715},
+    {"niva":3,"under":"Kolonialkrig","fraga":"Var ligger Dien Bien Phu, där Frankrike förlorade 1954?","svar":"Nordvästra Vietnam","plats":"Điện Biên Phủ","lat":21.4119,"lon":103.045},
+    {"niva":3,"under":"Antiken","fraga":"Var låg Karthago, Hannibals hemstad?","svar":"Vid Tunis, Tunisien","plats":"Carthage","lat":36.8528,"lon":10.3233},
+    {"niva":3,"under":"Upptäckter","fraga":"På vilken ö dödades Ferdinand Magellan 1521?","svar":"Mactan, Filippinerna","plats":"Mactan","lat":10.3,"lon":123.9667},
+    {"niva":3,"under":"Forntid","fraga":"Var ligger Göbekli Tepe, en av världens äldsta kända tempelplatser?","svar":"Sydöstra Turkiet","plats":"Göbekli Tepe","lat":37.2236,"lon":38.9217},
+    {"niva":3,"under":"Medeltiden","fraga":"Var ligger Samarkand, Timur Lenks huvudstad?","svar":"Samarkand, Uzbekistan","plats":"Samarkand","lat":39.6547,"lon":66.9758},
+    {"niva":3,"under":"Svensk historia","fraga":"Vilken karibisk ö var svensk koloni 1784–1878?","svar":"Saint-Barthélemy","plats":"Saint Barthélemy","lat":17.8944,"lon":-62.8333}
+  ]
+}

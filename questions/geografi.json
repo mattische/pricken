@@ -1,0 +1,32 @@
+{
+  "kategori": "Geografi",
+  "fragor": [
+    {"niva":1,"under":"Städer","fraga":"Var ligger Buenos Aires?","svar":"Buenos Aires, Argentina","plats":"Buenos Aires","lat":-34.6039,"lon":-58.3814},
+    {"niva":1,"under":"Städer","fraga":"Var ligger Casablanca?","svar":"Casablanca, Marocko","plats":"Casablanca","lat":33.5333,"lon":-7.5833},
+    {"niva":1,"under":"Landmärken","fraga":"Var står Frihetsgudinnan?","svar":"New York, USA","plats":"Statue of Liberty","lat":40.6892,"lon":-74.0444},
+    {"niva":1,"under":"Landmärken","fraga":"Var står Eiffeltornet?","svar":"Paris, Frankrike","plats":"Eiffel Tower","lat":48.8582,"lon":2.2945},
+    {"niva":1,"under":"Berg","fraga":"Var ligger världens högsta berg?","svar":"Mount Everest, på gränsen mellan Nepal och Kina","plats":"Mount Everest","lat":27.9883,"lon":86.9253},
+    {"niva":1,"under":"Huvudstäder","fraga":"Var ligger Islands huvudstad?","svar":"Reykjavik","plats":"Reykjavík","lat":64.1458,"lon":-21.9425},
+    {"niva":1,"under":"Huvudstäder","fraga":"Var ligger Egyptens huvudstad?","svar":"Kairo","plats":"Cairo","lat":30.0444,"lon":31.2358},
+    {"niva":1,"under":"Huvudstäder","fraga":"Var ligger Japans huvudstad?","svar":"Tokyo","plats":"Tokyo","lat":35.6897,"lon":139.6922},
+    {"niva":1,"under":"Kanaler","fraga":"Var ligger Panamakanalen?","svar":"Panama","plats":"Panama Canal","lat":9.12,"lon":-79.75},
+    {"niva":2,"under":"Huvudstäder","fraga":"Var ligger Australiens huvudstad?","svar":"Canberra","plats":"Canberra","lat":-35.2931,"lon":149.1269},
+    {"niva":2,"under":"Huvudstäder","fraga":"Var ligger Kanadas huvudstad?","svar":"Ottawa","plats":"Ottawa","lat":45.4247,"lon":-75.695},
+    {"niva":2,"under":"Huvudstäder","fraga":"Var ligger Mongoliets huvudstad?","svar":"Ulaanbaatar","plats":"Ulaanbaatar","lat":47.9219,"lon":106.9153},
+    {"niva":2,"under":"Huvudstäder","fraga":"Var ligger Nya Zeelands huvudstad?","svar":"Wellington","plats":"Wellington","lat":-41.2889,"lon":174.7772},
+    {"niva":2,"under":"Vattenfall","fraga":"Var ligger Victoriafallen?","svar":"På gränsen mellan Zambia och Zimbabwe","plats":"Victoria Falls","lat":-17.9244,"lon":25.8567},
+    {"niva":2,"under":"Vattenfall","fraga":"Var ligger Niagarafallen?","svar":"På gränsen mellan USA och Kanada","plats":"Niagara Falls","lat":43.0799,"lon":-79.0747},
+    {"niva":2,"under":"Berg","fraga":"Var ligger Afrikas högsta berg?","svar":"Kilimanjaro, Tanzania","plats":"Mount Kilimanjaro","lat":-3.0667,"lon":37.3592},
+    {"niva":2,"under":"Öar","fraga":"Var ligger Påskön?","svar":"I Stilla havet, tillhör Chile","plats":"Easter Island","lat":-27.12,"lon":-109.35},
+    {"niva":2,"under":"Klippor","fraga":"Var ligger Gibraltar?","svar":"Vid Medelhavets utlopp, på Spaniens sydkust","plats":"Gibraltar","lat":36.14,"lon":-5.35},
+    {"niva":3,"under":"Vattenfall","fraga":"Var ligger världens högsta vattenfall?","svar":"Salto Ángel, Venezuela","plats":"Angel Falls","lat":5.9675,"lon":-62.5356},
+    {"niva":3,"under":"Huvudstäder","fraga":"Var ligger Bhutans huvudstad?","svar":"Thimphu","plats":"Thimphu","lat":27.4722,"lon":89.6361},
+    {"niva":3,"under":"Huvudstäder","fraga":"Var ligger Burkina Fasos huvudstad?","svar":"Ouagadougou","plats":"Ouagadougou","lat":12.3686,"lon":-1.5275},
+    {"niva":3,"under":"Huvudstäder","fraga":"Var ligger Kirgizistans huvudstad?","svar":"Bisjkek","plats":"Bishkek","lat":42.8747,"lon":74.6122},
+    {"niva":3,"under":"Vulkaner","fraga":"Var ligger vulkanen Krakatau?","svar":"I Sundasundet mellan Java och Sumatra, Indonesien","plats":"Krakatoa","lat":-6.102,"lon":105.423},
+    {"niva":3,"under":"Öar","fraga":"Var ligger Tristan da Cunha, världens mest avlägsna bebodda ögrupp?","svar":"I södra Atlanten, tillhör Storbritannien","plats":"Tristan da Cunha","lat":-37.115,"lon":-12.285},
+    {"niva":3,"under":"Sjöar","fraga":"Var ligger världens djupaste sjö?","svar":"Bajkalsjön, Ryssland","plats":"Lake Baikal","lat":53.5,"lon":108},
+    {"niva":3,"under":"Städer","fraga":"Var ligger Timbuktu?","svar":"Timbuktu, Mali","plats":"Timbuktu","lat":16.7758,"lon":-3.0094},
+    {"niva":3,"under":"Städer","fraga":"Var ligger Ushuaia, en av världens sydligaste städer?","svar":"Eldslandet, Argentina","plats":"Ushuaia","lat":-54.8072,"lon":-68.3081}
+  ]
+}

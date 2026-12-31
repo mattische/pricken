@@ -1,0 +1,33 @@
+{
+  "kategori": "Kultur",
+  "fragor": [
+    {"niva":1,"under":"Konst","fraga":"Var hänger Mona Lisa?","svar":"Louvren, Paris","plats":"Louvre","lat":48.8611,"lon":2.3358},
+    {"niva":1,"under":"Arkitektur","fraga":"Var står Sagrada Família?","svar":"Barcelona, Spanien","plats":"Sagrada Família","lat":41.4037,"lon":2.1743},
+    {"niva":1,"under":"Arkitektur","fraga":"Var står Taj Mahal?","svar":"Agra, Indien","plats":"Taj Mahal","lat":27.175,"lon":78.0419},
+    {"niva":1,"under":"Arkitektur","fraga":"Var står Burj Khalifa, världens högsta byggnad?","svar":"Dubai, Förenade Arabemiraten","plats":"Burj Khalifa","lat":25.1972,"lon":55.2742},
+    {"niva":1,"under":"Litteratur","fraga":"I vilken stad utspelar sig Romeo och Julia?","svar":"Verona, Italien","plats":"Verona","lat":45.4386,"lon":10.9928},
+    {"niva":1,"under":"Litteratur","fraga":"Var sitter Den lilla sjöjungfrun, statyn efter H.C. Andersens saga?","svar":"Köpenhamn, Danmark","plats":"The Little Mermaid (statue)","lat":55.6929,"lon":12.5993},
+    {"niva":1,"under":"Litteratur","fraga":"Var föddes Astrid Lindgren?","svar":"Vimmerby, Sverige","plats":"Vimmerby","lat":57.6667,"lon":15.85},
+    {"niva":1,"under":"Film","fraga":"Var står Hollywoodskylten?","svar":"Los Angeles, USA","plats":"Hollywood Sign","lat":34.1341,"lon":-118.3216},
+    {"niva":1,"under":"Traditioner","fraga":"I vilken stad firas den ursprungliga Oktoberfesten?","svar":"München, Tyskland","plats":"Munich","lat":48.1375,"lon":11.575},
+    {"niva":2,"under":"Film","fraga":"Var ligger klippfasaden från Indiana Jones och det sista korståget?","svar":"Petra, Jordanien","plats":"Petra","lat":30.3289,"lon":35.4403},
+    {"niva":2,"under":"Film","fraga":"Var ligger Hobbiton, inspelningsplatsen från Sagan om ringen-filmerna?","svar":"Matamata, Nya Zeeland","plats":"Hobbiton Movie Set","lat":-37.8575,"lon":175.6797},
+    {"niva":2,"under":"TV-serier","fraga":"I vilken stad utspelar sig Breaking Bad?","svar":"Albuquerque, USA","plats":"Albuquerque, New Mexico","lat":35.0844,"lon":-106.6517},
+    {"niva":2,"under":"TV-serier","fraga":"I vilken stad filmades mycket av King's Landing i Game of Thrones?","svar":"Dubrovnik, Kroatien","plats":"Dubrovnik","lat":42.6403,"lon":18.1083},
+    {"niva":2,"under":"Arkitektur","fraga":"I vilken stad ligger Frank Gehrys Guggenheimmuseum från 1997?","svar":"Bilbao, Spanien","plats":"Guggenheim Museum Bilbao","lat":43.2686,"lon":-2.9339},
+    {"niva":2,"under":"Arkitektur","fraga":"Var ligger tempelområdet Angkor Wat?","svar":"Kambodja","plats":"Angkor Wat","lat":13.4125,"lon":103.8667},
+    {"niva":2,"under":"Arkitektur","fraga":"Vilken huvudstad är känd för Oscar Niemeyers byggnader och invigdes 1960?","svar":"Brasília, Brasilien","plats":"Brasília","lat":-15.7939,"lon":-47.8828},
+    {"niva":2,"under":"Litteratur","fraga":"Var ligger slottet Bran, som ofta kallas Draculas slott?","svar":"Transsylvanien, Rumänien","plats":"Bran Castle","lat":45.515,"lon":25.3672},
+    {"niva":2,"under":"Litteratur","fraga":"Var föddes William Shakespeare?","svar":"Stratford-upon-Avon, England","plats":"Stratford-upon-Avon","lat":52.1928,"lon":-1.7064},
+    {"niva":2,"under":"Litteratur","fraga":"I vilken stad föddes Franz Kafka?","svar":"Prag, Tjeckien","plats":"Prague","lat":50.0875,"lon":14.4214},
+    {"niva":2,"under":"Konst","fraga":"I vilken stad ligger konstmuseet Eremitaget?","svar":"Sankt Petersburg, Ryssland","plats":"Hermitage Museum","lat":59.9406,"lon":30.3136},
+    {"niva":2,"under":"Konst","fraga":"Var hittades terrakottaarmén på 1970-talet?","svar":"Xi'an, Kina","plats":"Terracotta Army","lat":34.385,"lon":109.2731},
+    {"niva":3,"under":"Konst","fraga":"På vilken ö dog målaren Paul Gauguin?","svar":"Hiva Oa, Marquesasöarna, Franska Polynesien","plats":"Hiva Oa","lat":-9.75,"lon":-139},
+    {"niva":3,"under":"Konst","fraga":"Var finns Nazcalinjerna, de jättelika figurerna i öknen?","svar":"Södra Peru","plats":"Nazca Lines","lat":-14.6975,"lon":-75.135},
+    {"niva":3,"under":"Litteratur","fraga":"Var föddes Gabriel García Márquez?","svar":"Aracataca, Colombia","plats":"Aracataca","lat":10.5937,"lon":-74.1928},
+    {"niva":3,"under":"Arkitektur","fraga":"Var ligger Lalibela, med kyrkor uthuggna ur berget?","svar":"Norra Etiopien","plats":"Lalibela","lat":12.0317,"lon":39.0411},
+    {"niva":3,"under":"Arkitektur","fraga":"Var står Stora moskén i Djenné, världens största lerbyggnad?","svar":"Djenné, Mali","plats":"Great Mosque of Djenné","lat":13.9053,"lon":-4.5556},
+    {"niva":3,"under":"Arkitektur","fraga":"Var ligger Borobudur, världens största buddhisttempel?","svar":"Java, Indonesien","plats":"Borobudur","lat":-7.608,"lon":110.204},
+    {"niva":3,"under":"Film","fraga":"Var ligger Matmata, där Luke Skywalkers barndomshem filmades?","svar":"Södra Tunisien","plats":"Matmata, Tunisia","lat":33.5426,"lon":9.9668}
+  ]
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf5e6">
+<title>Pricken</title>
+<meta name="description" content="Sällskapsspel på världskartan: sätt pricken närmast rätt plats.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2320262b'/><circle cx='16' cy='16' r='12.5' fill='%23fff'/><circle cx='16' cy='16' r='8' fill='%23d7263d'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="notice" role="alert" hidden></p>
+
+<main id="home" class="page" hidden>
+  <h1>Pricken<i></i></h1>
+  <p class="lead">Var i världen? Sätt din markör på kartan. Närmast vinner.</p>
+  <button id="resume" class="primary" hidden></button>
+  <button id="toSetup" class="primary">Starta ett nytt spel</button>
+  <form id="codeForm">
+    <h2>Gå med i ett spel</h2>
+    <label>Spelkod <input id="codeInput" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" required pattern="[A-Za-z2-9]{5}" title="Fem tecken"></label>
+    <div class="row"><button name="as" value="team">Spela</button><button name="as" value="tv">Visa på TV</button></div>
+  </form>
+</main>
+
+<main id="setup" class="page" hidden>
+  <h1>Nytt spel</h1>
+  <form id="setupForm">
+    <fieldset><legend>Svårighetsgrad</legend><div class="pills">
+      <label><input type="radio" name="level" value="1"><span>Lätt</span></label>
+      <label><input type="radio" name="level" value="2"><span>Medel</span></label>
+      <label><input type="radio" name="level" value="3"><span>Svår</span></label>
+      <label><input type="radio" name="level" value="0" checked><span>Blandat</span></label>
+    </div></fieldset>
+    <fieldset><legend>Kategorier</legend><div class="pills" id="categories"></div></fieldset>
+    <div class="row">
+      <label>Tid per fråga <select name="seconds"><option value="20">20 s</option><option value="30">30 s</option><option value="45" selected>45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
+      <label>Poäng för vinst <input type="number" name="target" min="1" max="50" value="5" required></label>
+    </div>
+    <label class="check"><input type="checkbox" name="hostPlays"> <span>Jag spelar själv med<small>Annars ser du svaret hela tiden.</small></span></label>
+    <label id="hostNameRow" hidden>Ditt namn eller lagnamn <input name="hostName" maxlength="20" autocomplete="off"></label>
+    <p id="count" role="status"></p>
+    <button class="primary">Skapa spelet</button>
+  </form>
+</main>
+
+<main id="join" class="page" hidden>
+  <h1>Gå med</h1>
+  <p id="joinInfo" class="lead" role="status"></p>
+  <form id="joinForm">
+    <label>Namn eller lagnamn <input id="nameInput" maxlength="20" autocomplete="off" required></label>
+    <button class="primary">Gå med</button>
+  </form>
+</main>
+
+<main id="lobby" class="page" hidden>
+  <h1>Pricken<i></i></h1>
+  <div class="invite" data-invite></div>
+  <section>
+    <h2>Spelare och lag</h2>
+    <ul id="lobbyTeams" class="teams"></ul>
+    <p id="lobbyStatus" role="status"></p>
+    <button id="start" class="primary" hidden>Starta spelet</button>
+  </section>
+</main>
+
+<main id="game" hidden>
+  <header>
+    <div class="meta"><span id="category"></span><span id="clock" role="timer"></span></div>
+    <h2 id="question"></h2>
+    <p id="answer" hidden></p>
+    <div id="bar"><i></i></div>
+  </header>
+  <div id="mapbox">
+    <canvas id="map" tabindex="0" role="application" aria-label="Världskarta. Piltangenter flyttar, plus och minus zoomar, Enter sätter markören i mitten."></canvas>
+    <div class="zoom"><button id="zoomIn" aria-label="Zooma in">+</button><button id="zoomOut" aria-label="Zooma ut">−</button></div>
+  </div>
+  <footer>
+    <p id="status" role="status"></p>
+    <ul id="teams" class="teams"></ul>
+    <div class="row" id="hostRow" hidden><button id="hostNext" class="primary"></button><button id="showInvite">Bjud in</button></div>
+  </footer>
+</main>
+
+<dialog id="inviteDialog"><div class="invite" data-invite></div><form method="dialog"><button class="primary">Stäng</button></form></dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
