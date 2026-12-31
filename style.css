@@ -66,6 +66,7 @@ dialog h2 { margin-bottom: .5rem; }
 .zoom button { width: 48px; padding: 0; font-size: 1.5rem; line-height: 1; }
 #game footer { padding: .6rem 1rem max(.75rem, env(safe-area-inset-bottom)); display: grid; gap: .6rem; }
 #game .teams { max-height: 22vh; overflow-y: auto; }
+#done { background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; }
 #hostRow { gap: .5rem; }
 #hostRow button { padding: .5rem .75rem; }
 #showInvite, #end { flex: 0 0 auto; }
@@ -188,8 +189,10 @@ h3 small { font-weight: 400; color: var(--soft); }
 
   /* Speglad mobil: spelledarens knappar får vanlig storlek nere i kartans hörn. */
   .mirror #hostRow { position: fixed; left: calc(.75rem + env(safe-area-inset-left)); bottom: calc(.75rem + env(safe-area-inset-bottom)); display: flex; opacity: .92; }
-  .mirror #game.has-pic:not(.reveal) #hostRow { left: calc(39vw + .75rem); }
   .mirror #hostRow button, .mirror #lobbyRow button { flex: none; min-height: 44px; padding: 4px 14px; font-size: 15px; }
+  .mirror #game.has-pic:not(.reveal) #hostRow { left: calc(39vw + 6px + env(safe-area-inset-left)); gap: 5px; }
+  .mirror #game.has-pic:not(.reveal) #hostRow button { padding: 4px 8px; font-size: 14px; }
+  .mirror #done { min-height: 44px; padding: 4px 14px; font-size: 18px; }
   .mirror #lobbyRow { display: flex; flex-wrap: wrap; }
   .mirror #showInvite, .mirror .invite button { display: none; }
   .mirror #lobby section { gap: calc(2 * var(--vh)); }

@@ -16,7 +16,7 @@ let g = null;         // hela spelet, bara hos spelledaren
 let editing = false;  // spelledaren ändrar inställningar mellan två omgångar
 let questions = [];   // bara hos spelledaren
 let S = null;         // det alla får se
-let myId = null, myName = '', myPin = null;
+let myId = null, myName = '', myPin = null, myDone = false;
 let deadline = 0, lastHeard = 0, online = false, drawn = '';
 
 const map = new WorldMap($('map'), null);
@@ -81,7 +81,8 @@ function render() {
   const winner = S.teams.find(t => t.n === S.winner);
   // Spelledare som inte spelar ser svaret direkt, men inte när mobilen speglas så att alla ser.
   const answer = S.answer ?? (role === 'host' && !hostPlays() && !mirror() ? g.q : null);
-  const canPlace = S.phase === 'question' && !!me() && Date.now() < deadline;
+  const inTime = S.phase === 'question' && !!me() && Date.now() < deadline;
+  const canPlace = inTime && !myDone && !me().done;
   $('category').textContent = `${S.q.kategori} / ${S.q.under} · ${LEVELS[S.q.niva]}`;
   $('question').textContent = S.q.fraga;
   $('answer').hidden = !answer;
@@ -98,9 +99,13 @@ function render() {
     winner ? `🏆 ${winner.name} vinner spelet!` :
     S.phase === 'reveal' ? (S.results.length ? `Närmast: ${S.results.filter(r => r.won).map(r => S.teams.find(t => t.n === r.n).name).join(' och ')}` : 'Ingen satte någon markör.') :
     S.phase === 'pins' ? (role === 'host' && !mirror() ? 'Tiden är ute.' : big() ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
+    S.phase === 'question' && S.teams.every(t => t.done) ? 'Alla har svarat!' :
+    inTime && !canPlace ? (mirror() ? 'Du har svarat!' : 'Du har svarat. Väntar på de andra …') :
     canPlace && mirror() ? (me().placed ? 'Markören är satt.' : 'Tryck på kartan!') :
-    canPlace ? (me().placed || myPin ? 'Markören är satt. Dra den eller tryck på en ny plats för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
+    canPlace ? (me().placed || myPin ? 'Flytta markören om du vill. Tryck på Svara när du är klar.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
     big() ? 'Svara i mobilen!' : `Först till ${S.target} poäng vinner.`;
+  $('done').hidden = !canPlace;
+  $('done').disabled = !myPin && !me()?.placed;
   const revealed = S.phase === 'reveal';
   $('game').classList.toggle('reveal', revealed);
   $('game').classList.toggle('winner', !!winner);
@@ -108,7 +113,7 @@ function render() {
   $('summary').hidden = !revealed;
   $('teams').hidden = revealed;
   if (revealed) summary();
-  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? (big() ? '✓' : '✓ klar') : '…']] : []), ['score', `${t.score} p`]]);
+  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.done ? (big() ? '✓' : '✓ klar') : '…']] : []), ['score', `${t.score} p`]]);
   $('hostRow').hidden = role !== 'host';
   $('hostNext').textContent = { question: 'Stoppa tiden', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
 
@@ -135,18 +140,20 @@ function tickClock() {
 }
 
 function setState(s) {
-  if (s.nr !== S?.nr) myPin = null;
+  if (s.nr !== S?.nr) { myPin = null; myDone = false; }
   S = s;
   deadline = Date.now() + s.left;
   lastHeard = Date.now();
   render();
 }
 
-function place(pin) {
+function place(pin, done = false) {
   myPin = pin;
-  if (role === 'host') { if (G.placePin(g, myId, g.nr, pin, Date.now())) push(); }
-  else { send?.({ t: 'pin', id: myId, nr: S.nr, pin }); render(); }
+  myDone = done;
+  if (role === 'host') { if (G.placePin(g, myId, g.nr, pin, Date.now(), done)) push(); }
+  else { send?.({ t: 'pin', id: myId, nr: S.nr, pin, done }); render(); }
 }
+$('done').onclick = () => { if (map.onPlace) place(myPin, true); };
 
 /* ---------- Spelledare ---------- */
 
@@ -174,7 +181,7 @@ async function host(game) {
     if (g.phase === 'question' && Date.now() > g.endsAt + G.GRACE_MS) { G.closeTime(g); push(); }
   }, 250);
   send = await openRoom(code, true, m => {
-    if (m?.t === 'hello' || (m?.t === 'join' && G.join(g, m.id, m.name)) || (m?.t === 'pin' && G.placePin(g, m.id, m.nr, m.pin, Date.now()))) push();
+    if (m?.t === 'hello' || (m?.t === 'join' && G.join(g, m.id, m.name)) || (m?.t === 'pin' && G.placePin(g, m.id, m.nr, m.pin, Date.now(), m.done === true))) push();
   }, setOnline);
   setInterval(push, 2000); // håller alla skärmar i fas även om något meddelande tappas
 }
@@ -294,7 +301,7 @@ async function follow() {
   setInterval(() => {
     if (role !== 'team' || !S) return;
     if (!me()) { if (myName) send({ t: 'join', id: myId, name: myName }); }
-    else if (S.phase === 'question' && myPin) send({ t: 'pin', id: myId, nr: S.nr, pin: myPin });
+    else if (S.phase === 'question' && !me().done && (myPin || myDone)) send({ t: 'pin', id: myId, nr: S.nr, pin: myPin, done: myDone });
   }, 1500);
 }
 $('joinForm').onsubmit = e => {

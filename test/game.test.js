@@ -128,6 +128,22 @@ test('bildfrågor med samma text räknas som olika, och fotografen visas först 
   assert.equal(G.publicState(g, 0).answer.foto, 'Foto Grafsson');
 });
 
+test('Svara låser markören, kräver en markör och nollställs till nästa fråga', () => {
+  const g = start(), a = { lat: 1, lon: 1 }, b = { lat: 2, lon: 2 };
+  G.nextQuestion(g, Q, 0);
+  assert.equal(G.placePin(g, id(1), g.nr, null, 1, true), false); // ingen markör än
+  G.placePin(g, id(1), g.nr, a, 1);
+  assert.equal(G.publicState(g, 1).teams[0].done, false);
+  assert.equal(G.placePin(g, id(1), g.nr, b, 1, true), true);
+  assert.equal(G.placePin(g, id(1), g.nr, a, 1), false);
+  assert.deepEqual(g.pins[1], b);
+  assert.equal(G.publicState(g, 1).teams[0].done, true);
+  G.nextQuestion(g, Q, 0);
+  assert.equal(G.publicState(g, 1).teams[0].done, false);
+  G.placePin(g, id(1), g.nr, a, 1);
+  assert.equal(G.placePin(g, id(1), g.nr, null, 1, true), true); // omladdad sida
+});
+
 test('MQTT-paket klarar långa och delade meddelanden', () => {
   const body = new Uint8Array(300).fill(7), two = [...packet(0x30, body), ...packet(0xd0, [])];
   const got = [];

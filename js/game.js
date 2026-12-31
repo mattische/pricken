@@ -19,7 +19,7 @@ export function pool(questions, { level, categories }) {
 }
 
 export function newGame(code, settings, used = [], hostId = '') {
-  return { code, settings, used, hostId, phase: 'lobby', teams: [], pins: {}, q: null, nr: 0, endsAt: 0, results: [], winner: null };
+  return { code, settings, used, hostId, phase: 'lobby', teams: [], pins: {}, done: [], q: null, nr: 0, endsAt: 0, results: [], winner: null };
 }
 
 export function join(g, id, name) {
@@ -31,14 +31,19 @@ export function join(g, id, name) {
   return true;
 }
 
-export function placePin(g, id, nr, pin, now) {
+// done = laget har tryckt Svara: markören låses. Utan done räknas markören ändå när tiden går ut.
+export function placePin(g, id, nr, pin, now, done = false) {
   const team = g.teams.find(t => t.id === id);
   if (!team || g.phase !== 'question' || nr !== g.nr || now > g.endsAt + GRACE_MS) return false;
+  g.done ??= []; // spel sparade före Svara-knappen
+  if (g.done.includes(team.n)) return false;
+  const old = g.pins[team.n], finish = () => { if (done) g.done.push(team.n); return !!done; };
+  if (old && !pin) return finish(); // sidan laddades om efter att markören sattes
   const { lat, lon } = pin ?? {};
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
-  const old = g.pins[team.n];
-  if (old && old.lat === lat && old.lon === lon) return false;
+  if (old && old.lat === lat && old.lon === lon) return finish();
   g.pins[team.n] = { lat, lon };
+  finish();
   return true;
 }
 
@@ -54,7 +59,7 @@ export function nextQuestion(g, questions, now, random = Math.random) {
   const category = pick([...new Set(left.map(q => q.kategori))]);
   g.q = pick(left.filter(q => q.kategori === category));
   g.used.push(keyOf(g.q));
-  Object.assign(g, { phase: 'question', nr: g.nr + 1, pins: {}, results: [], endsAt: now + g.settings.seconds * 1000 });
+  Object.assign(g, { phase: 'question', nr: g.nr + 1, pins: {}, done: [], results: [], endsAt: now + g.settings.seconds * 1000 });
 }
 
 export function closeTime(g) {
@@ -89,7 +94,7 @@ export function configure(g, settings, hostName) {
 
 export function rematch(g) {
   for (const t of g.teams) t.score = 0;
-  Object.assign(g, { phase: 'lobby', pins: {}, q: null, results: [], winner: null });
+  Object.assign(g, { phase: 'lobby', pins: {}, done: [], q: null, results: [], winner: null });
 }
 
 // Det enda som skickas till de andra skärmarna: svar och markörer följer med först när de får synas.
@@ -98,7 +103,7 @@ export function publicState(g, now) {
   return {
     phase: g.phase, nr: g.nr, target: g.settings.target, seconds: g.settings.seconds, winner: g.winner,
     left: g.phase === 'question' ? Math.max(0, g.endsAt - now) : 0,
-    teams: g.teams.map(t => ({ tag: tagOf(t.id), n: t.n, name: t.name, score: t.score, placed: !!g.pins[t.n] })),
+    teams: g.teams.map(t => ({ tag: tagOf(t.id), n: t.n, name: t.name, score: t.score, placed: !!g.pins[t.n], done: !!g.done?.includes(t.n) })),
     q: g.q && { fraga: g.q.fraga, kategori: g.q.kategori, under: g.q.under, niva: g.q.niva, bild: g.q.bild },
     pins: shown || g.phase === 'pins' ? g.pins : {},
     answer: shown ? { svar: g.q.svar, foto: g.q.foto, lat: g.q.lat, lon: g.q.lon } : null,
