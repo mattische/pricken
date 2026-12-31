@@ -61,7 +61,10 @@ export class WorldMap {
     this.draw();
   }
   get k() { return Math.min(this.w / W, this.h / H) * this.zoom; }
-  get size() { return Math.max(11, Math.min(20, Math.min(this.w, this.h) / 38)); }
+  get size() { // markörens radie; på TV ska den synas från soffan
+    const s = Math.min(this.w, this.h);
+    return this.big ? Math.max(12, s / 26) : Math.max(11, Math.min(20, s / 38));
+  }
   resize() {
     const d = this.d = Math.min(2, devicePixelRatio || 1);
     this.w = this.c.clientWidth || 1; this.h = this.c.clientHeight || 1;
@@ -151,7 +154,7 @@ export class WorldMap {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.fillStyle = '#a9d0d6'; ctx.fillRect(0, 0, w, h);
     ctx.setTransform(d * k, 0, 0, d * k, d * (w / 2 - cx * k), d * (h / 2 - cy * k));
-    ctx.fillStyle = '#f7eed8'; ctx.strokeStyle = '#8c7651'; ctx.lineWidth = Math.max(1 / d, Math.min(1.1, .45 + this.zoom * .06)) / k; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#f7eed8'; ctx.strokeStyle = '#8c7651'; ctx.lineWidth = Math.max(1 / d, this.big ? this.h / 450 : Math.min(1.1, .45 + this.zoom * .06)) / k; ctx.lineJoin = 'round';
     ctx.save(); ctx.beginPath(); ctx.rect(-W / 2, -9, W, 18); ctx.clip();
     const hw = w / k / 2, hh = h / k / 2;
     for (const { path, box } of k < 400 ? this.coarse : this.fine) {

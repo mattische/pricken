@@ -87,15 +87,17 @@ function render() {
   $('status').textContent =
     winner ? `🏆 ${winner.name} vinner spelet!` :
     S.phase === 'reveal' ? (S.results.length ? `Närmast: ${S.results.filter(r => r.won).map(r => S.teams.find(t => t.n === r.n).name).join(' och ')}` : 'Ingen satte någon markör.') :
-    S.phase === 'pins' ? (role === 'host' ? 'Tiden är ute.' : 'Tiden är ute. Spelledaren visar snart svaret.') :
+    S.phase === 'pins' ? (role === 'host' ? 'Tiden är ute.' : role === 'tv' ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
     canPlace ? (me().placed || myPin ? 'Markören är satt. Tryck på kartan för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
-    `Först till ${S.target} poäng vinner.`;
+    role === 'tv' ? 'Svara i mobilen!' : `Först till ${S.target} poäng vinner.`;
   const revealed = S.phase === 'reveal';
   $('game').classList.toggle('reveal', revealed);
+  $('game').classList.toggle('winner', !!winner);
+  $('game').style.setProperty('--rows', S.teams.length);
   $('summary').hidden = !revealed;
   $('teams').hidden = revealed;
   if (revealed) summary();
-  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? '✓ klar' : '…']] : []), ['score', `${t.score} p`]]);
+  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? (role === 'tv' ? '✓' : '✓ klar') : '…']] : []), ['score', `${t.score} p`]]);
   $('hostRow').hidden = role !== 'host';
   $('hostNext').textContent = { question: 'Stoppa tiden', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
 
@@ -292,7 +294,7 @@ function enter() {
     box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 12, scalable: true });
     const b = document.createElement('b'), p = document.createElement('p');
     b.textContent = code;
-    p.textContent = `Skanna koden, eller öppna ${location.host}${location.pathname} och skriv ${code}. TV:n ansluter med samma kod.`;
+    p.textContent = `Skanna koden, eller öppna ${location.host}${location.pathname} och skriv ${code}.` + (role === 'tv' ? '' : ' TV:n ansluter med samma kod.');
     box.append(b, p);
     if (role !== 'tv') {
       const share = document.createElement('button');
@@ -304,7 +306,21 @@ function enter() {
         } catch (e) { if (e.name !== 'AbortError') p.textContent = url; }
       };
       box.append(share);
+      // Dator kopplad till TV:n: öppna TV-bilden i ett eget fönster att dra dit.
+      if (role === 'host' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const tv = document.createElement('button');
+        tv.type = 'button'; tv.textContent = 'Öppna TV-bilden i nytt fönster';
+        tv.onclick = () => window.open(`${location.pathname}#tv/${code}`, 'pricken-tv', 'popup,width=1280,height=720');
+        box.append(tv);
+      }
     }
+  }
+  if (role === 'tv') {
+    map.big = true;
+    const full = $('fullscreen'), update = () => { full.hidden = !document.fullscreenEnabled || !!document.fullscreenElement; };
+    full.onclick = () => document.documentElement.requestFullscreen().catch(() => { full.hidden = true; });
+    document.addEventListener('fullscreenchange', update);
+    update();
   }
   lastHeard = Date.now();
   setInterval(() => {
