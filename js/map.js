@@ -101,29 +101,44 @@ export class WorldMap {
     this.move(0, 0);
   }
   toScreen(p, wrap = 0) { return [(X(p.lon) + wrap * W - this.cx) * this.k + this.w / 2, (Y(p.lat) - this.cy) * this.k + this.h / 2]; }
+  toGeo(px, py) { return { lon: ((px - this.w / 2) / this.k + this.cx) / RAD, lat: latOf((py - this.h / 2) / this.k + this.cy) }; }
   place(px, py) {
     if (!this.onPlace) return;
-    const lon = ((px - this.w / 2) / this.k + this.cx) / RAD, lat = latOf((py - this.h / 2) / this.k + this.cy);
+    const { lon, lat } = this.toGeo(px, py);
     if (Math.abs(lon) > 180 || lat > 84 || lat < -60) return;
     this.onPlace({ lat: +lat.toFixed(4), lon: +lon.toFixed(4) });
   }
   input() {
     const c = this.c, down = new Map();
-    let moved = 0;
+    let moved = false, start, grab; // grab: avståndet från fingret till markörens spets när man drar den
     const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     c.onpointerdown = e => {
       c.setPointerCapture(e.pointerId);
-      if (!down.size) moved = 0; else moved = 99;
-      down.set(e.pointerId, at(e));
+      const p = at(e);
+      moved = down.size > 0;
+      grab = this.drag = null;
+      if (!moved) {
+        start = p;
+        const pin = this.onPlace && this.pins[0], [x, y] = pin ? this.toScreen(pin) : [], r = this.size;
+        if (pin && Math.abs(p[0] - x) < Math.max(24, r) && Math.abs(p[1] - (y - r * 1.5)) < Math.max(24, r * 1.5) + 6) grab = [x - p[0], y - p[1]];
+      }
+      down.set(e.pointerId, p);
+      this.draw();
       this.cross = false;
     };
     c.onpointermove = e => {
       const a = down.get(e.pointerId);
       if (!a) return;
       const b = at(e), other = [...down].find(([id]) => id !== e.pointerId)?.[1];
-      moved += Math.hypot(b[0] - a[0], b[1] - a[1]);
+      moved ||= Math.hypot(b[0] - start[0], b[1] - start[1]) > 10; // ett finger darrar lite även när man bara trycker
       down.set(e.pointerId, b);
-      if (moved < 8) return;
+      if (!moved) return;
+      if (grab && !this.onPlace) grab = this.drag = null; // tiden gick ut
+      if (grab) {
+        const q = this.toGeo(Math.min(this.w, Math.max(0, b[0] + grab[0])), Math.min(this.h, Math.max(0, b[1] + grab[1])));
+        this.drag = { lon: Math.min(180, Math.max(-180, q.lon)), lat: Math.min(83.9, Math.max(-59.9, q.lat)) };
+        return this.draw();
+      }
       this.fitted = null;
       if (other) {
         const d = p => Math.hypot(p[0] - other[0], p[1] - other[1]) || 1;
@@ -131,8 +146,14 @@ export class WorldMap {
         this.move((b[0] - a[0]) / 2, (b[1] - a[1]) / 2);
       } else this.move(b[0] - a[0], b[1] - a[1]);
     };
-    c.onpointerup = e => { if (down.delete(e.pointerId) && !down.size && moved < 8) this.place(...at(e)); };
-    c.onpointercancel = e => down.delete(e.pointerId);
+    c.onpointerup = e => {
+      const { drag } = this;
+      grab = this.drag = null;
+      if (!down.delete(e.pointerId) || down.size) return;
+      if (drag) this.place(...this.toScreen(drag)); else if (!moved) this.place(...at(e));
+      this.draw();
+    };
+    c.onpointercancel = e => { down.delete(e.pointerId); grab = this.drag = null; this.draw(); };
     c.onwheel = e => { e.preventDefault(); this.zoomAt(Math.exp(-e.deltaY * .002), ...at(e)); };
     c.onkeydown = e => {
       const s = 40, go = { ArrowLeft: [s, 0], ArrowRight: [-s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
@@ -165,7 +186,7 @@ export class WorldMap {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     const { size } = this;
     if (this.answer) for (const p of this.pins) this.line(p, this.answer, size);
-    for (const p of [...this.pins].sort((a, b) => b.lat - a.lat)) this.pin(p, size);
+    for (const p of [...this.pins].sort((a, b) => b.lat - a.lat)) this.pin(this.drag && this.onPlace ? { ...p, ...this.drag } : p, size);
     this.labels(size);
     if (this.answer) this.target(this.answer, size);
     if (this.cross && this.onPlace) {

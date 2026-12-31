@@ -99,7 +99,7 @@ function render() {
     S.phase === 'reveal' ? (S.results.length ? `Närmast: ${S.results.filter(r => r.won).map(r => S.teams.find(t => t.n === r.n).name).join(' och ')}` : 'Ingen satte någon markör.') :
     S.phase === 'pins' ? (role === 'host' && !mirror() ? 'Tiden är ute.' : big() ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
     canPlace && mirror() ? (me().placed ? 'Markören är satt.' : 'Tryck på kartan!') :
-    canPlace ? (me().placed || myPin ? 'Markören är satt. Tryck på kartan för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
+    canPlace ? (me().placed || myPin ? 'Markören är satt. Dra den eller tryck på en ny plats för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
     big() ? 'Svara i mobilen!' : `Först till ${S.target} poäng vinner.`;
   const revealed = S.phase === 'reveal';
   $('game').classList.toggle('reveal', revealed);
