@@ -12,6 +12,8 @@ Sällskapsspel på världskartan. En fråga visas, alla sätter sin markör på 
 4. Tryck på kartan för att sätta markören. Den går att flytta tills tiden är ute.
 5. När tiden är ute syns allas markörer. Spelledaren trycker *Visa svar*. Närmast får 1 poäng, och alla skärmar visar hur nära var och en kom och hur poängen står.
 
+Spelledaren kan när som helst trycka *Avsluta*, ändra inställningarna och börja om med samma lag. I lobbyn finns *Ändra inställningar*.
+
 En spelledare som inte spelar själv ser svaret hela tiden. En som spelar med ser det samtidigt som alla andra.
 
 Spelledarens mobil håller i spelet, så sidan behöver vara öppen där. Laddas den om fortsätter spelet där det var.

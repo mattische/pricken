@@ -96,6 +96,25 @@ test('närmast får poäng, först till målet vinner, lika vid målet spelar vi
   assert.deepEqual([g.winner, g.phase, g.teams.map(t => t.score)], [null, 'lobby', [0, 0]]);
 });
 
+test('ny omgång med ändrade inställningar: lagen kvar, poäng noll, värdens lag följer valet', () => {
+  const g = start({}), own = id(9);
+  g.hostId = own;
+  G.nextQuestion(g, Q, 0); G.placePin(g, id(1), g.nr, near(g.q), 1); G.closeTime(g); G.reveal(g);
+  const s = { ...g.settings, categories: ['B'], target: 9, hostPlays: true };
+  assert.equal(G.configure(g, s, ' '), false);
+  assert.equal(g.settings.target, 2);
+  assert.equal(G.configure(g, s, 'Värd'), true);
+  assert.deepEqual(g.teams.map(t => [t.n, t.name, t.score]), [[1, 'Ett', 0], [2, 'Två', 0], [3, 'Värd', 0]]);
+  assert.deepEqual([g.phase, g.settings.target], ['lobby', 9]);
+  G.join(g, id(4), 'Fyra');
+  G.configure(g, { ...s, hostPlays: false }, '');
+  assert.deepEqual(g.teams.map(t => t.n), [1, 2, 4]);
+  G.join(g, id(5), 'Fem');
+  assert.equal(g.teams.at(-1).n, 3);
+  G.nextQuestion(g, Q, 0);
+  assert.equal(g.q.kategori, 'B');
+});
+
 test('MQTT-paket klarar långa och delade meddelanden', () => {
   const body = new Uint8Array(300).fill(7), two = [...packet(0x30, body), ...packet(0xd0, [])];
   const got = [];

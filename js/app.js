@@ -5,6 +5,7 @@ import { WorldMap, COLORS, inkOn } from './map.js';
 const $ = id => document.getElementById(id);
 const LEVELS = ['Blandat', 'Lätt', 'Medel', 'Svår'];
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newId = () => `${random(8)}.${random(16)}`;
 const random = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => ABC[b % ABC.length]).join('');
 const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* privat läge: spelet går ändå */ } };
@@ -12,6 +13,7 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 let role = null;      // 'host' | 'team' | 'tv'
 let code, send;
 let g = null;         // hela spelet, bara hos spelledaren
+let editing = false;  // spelledaren ändrar inställningar mellan två omgångar
 let questions = [];   // bara hos spelledaren
 let S = null;         // det alla får se
 let myId = null, myName = '', myPin = null;
@@ -54,6 +56,7 @@ function summary() {
 }
 
 function render() {
+  if (editing) return;
   if (role === 'team' && !me()) {
     show('join');
     const full = S?.teams.length >= G.MAX_TEAMS;
@@ -66,9 +69,9 @@ function render() {
   if (S.phase === 'lobby') {
     show('lobby');
     teamList($('lobbyTeams'), S.teams);
-    $('start').hidden = role !== 'host';
+    $('start').hidden = $('change').hidden = role !== 'host';
     $('start').disabled = !S.teams.length;
-    $('lobbyStatus').textContent = !S.teams.length ? 'Ingen har gått med än.' : role === 'host' ? '' : 'Väntar på att spelledaren startar.';
+    $('lobbyStatus').textContent = !S.teams.length ? 'Ingen har gått med än.' : role === 'host' ? `${describe(g.settings)} · ${S.seconds} s · först till ${S.target}` : 'Väntar på att spelledaren startar.';
     return;
   }
 
@@ -94,7 +97,7 @@ function render() {
   if (revealed) summary();
   else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? '✓ klar' : '…']] : []), ['score', `${t.score} p`]]);
   $('hostRow').hidden = role !== 'host';
-  $('hostNext').textContent = { question: 'Avsluta tiden nu', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
+  $('hostNext').textContent = { question: 'Stoppa tiden', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
 
   map.onPlace = canPlace ? place : null;
   map.pins = S.phase === 'question' ? (myPin && me() ? [{ ...myPin, n: me().n }] : [])
@@ -149,6 +152,7 @@ async function getQuestions() {
 
 async function host(game) {
   role = 'host'; g = game; code = g.code;
+  g.hostId ||= newId(); // spel sparade före den här versionen
   myId = g.settings.hostPlays ? g.hostId : null;
   history.replaceState(null, '', '#host');
   enter();
@@ -172,44 +176,83 @@ $('hostNext').onclick = () => {
 $('start').onclick = () => { G.nextQuestion(g, questions, Date.now()); push(); };
 $('showInvite').onclick = () => $('inviteDialog').showModal();
 
+const categoryBoxes = () => [...$('categories').querySelectorAll('[name=category]')];
+
 function readSetup() {
   const f = new FormData($('setupForm'));
-  return { level: +f.get('level'), categories: f.getAll('category'), seconds: +f.get('seconds'), target: +f.get('target'), hostPlays: f.has('hostPlays'), hostName: (f.get('hostName') ?? '').trim() };
+  const categories = f.has('all') ? categoryBoxes().map(i => i.value) : f.getAll('category');
+  return { level: +f.get('level'), categories, seconds: +f.get('seconds'), target: +f.get('target'), hostPlays: f.has('hostPlays'), hostName: (f.get('hostName') ?? '').trim() };
 }
+const describe = s => `${s.categories.length === new Set(questions.map(q => q.kategori)).size ? 'Alla kategorier' : s.categories.join(', ')} · ${LEVELS[s.level]}`;
+
 function setupChanged() {
   const s = readSetup(), n = G.pool(questions, s).length;
   $('hostNameRow').hidden = !s.hostPlays;
   $('setupForm').hostName.required = s.hostPlays;
-  $('count').textContent = n ? `${n} frågor i urvalet.` : 'Inga frågor i urvalet. Välj minst en kategori.';
-  $('setupForm').querySelector('button').disabled = !n;
+  $('count').textContent = n ? `${n} frågor: ${describe(s)}` : 'Det finns inga frågor med den svårighetsgraden i valda kategorier.';
+  $('setupSave').disabled = !n;
 }
-$('setupForm').oninput = setupChanged;
+
+// "Alla" är förvalt. Ett tryck på en kategori väljer bara den, fler tryck lägger till.
+$('categories').onchange = e => {
+  const all = $('setupForm').all, boxes = categoryBoxes();
+  if (e.target === all) for (const i of boxes) i.checked = false;
+  all.checked = !boxes.some(i => i.checked);
+};
+$('setupForm').onchange = $('setupForm').oninput = setupChanged;
+
+function openSetup(old) {
+  const names = [...new Set(questions.map(q => q.kategori))];
+  const everything = !old || names.every(k => old.categories.includes(k));
+  $('categories').textContent = '';
+  for (const k of ['Alla', ...names]) {
+    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
+    i.type = 'checkbox'; i.name = k === 'Alla' ? 'all' : 'category'; i.value = s.textContent = k;
+    i.checked = k === 'Alla' ? everything : !everything && old.categories.includes(k);
+    l.append(i, s); $('categories').append(l);
+  }
+  const form = $('setupForm');
+  if (old) {
+    form.level.value = old.level; form.seconds.value = old.seconds; form.target.value = old.target; form.hostPlays.checked = old.hostPlays;
+    form.hostName.value = g.teams.find(t => t.id === g.hostId)?.name ?? '';
+  }
+  $('setupTitle').textContent = old ? 'Ny omgång' : 'Nytt spel';
+  $('setupSave').textContent = old ? 'Klar' : 'Skapa spelet';
+  setupChanged();
+  show('setup');
+}
+
 $('setupForm').onsubmit = e => {
   e.preventDefault();
   const { hostName, ...settings } = readSetup();
-  const game = G.newGame(random(5), settings, load('pricken-host')?.used ?? []);
-  if (settings.hostPlays) {
-    game.hostId = `${random(8)}.${random(16)}`;
-    if (!G.join(game, game.hostId, hostName)) return $('setupForm').hostName.focus();
+  const game = g ?? G.newGame(random(5), settings, load('pricken-host')?.used ?? [], newId());
+  if (!G.configure(game, settings, hostName)) {
+    $('count').textContent = game.teams.length >= G.MAX_TEAMS ? 'Spelet är fullt, så du kan inte spela med själv.' : 'Skriv ditt namn eller lagnamn.';
+    return;
   }
-  host(game);
+  if (!g) return host(game);
+  editing = false;
+  myId = settings.hostPlays ? g.hostId : null;
+  push();
 };
-$('toSetup').onclick = () => {
-  $('categories').replaceChildren(...[...new Set(questions.map(q => q.kategori))].map(k => {
-    const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span');
-    i.type = 'checkbox'; i.name = 'category'; i.value = s.textContent = k; i.checked = true;
-    l.append(i, s); return l;
-  }));
-  setupChanged();
-  show('setup');
-};
+$('toSetup').onclick = () => openSetup();
+
+function edit() { // alla andra väntar i lobbyn så länge
+  G.rematch(g);
+  editing = true;
+  push();
+  openSetup(g.settings);
+}
+$('change').onclick = edit;
+$('end').onclick = () => { $('endDialog').returnValue = ''; $('endDialog').showModal(); };
+$('endDialog').onclose = () => { if ($('endDialog').returnValue === 'end') edit(); };
 
 /* ---------- Lag och TV ---------- */
 
 async function follow() {
   if (role === 'team') {
     myId = load('pricken-id');
-    if (!myId) save('pricken-id', myId = `${random(8)}.${random(16)}`);
+    if (!myId) save('pricken-id', myId = newId());
     $('nameInput').value = load('pricken-name') ?? '';
   }
   enter();

@@ -15,15 +15,16 @@ export function pool(questions, { level, categories }) {
   return questions.filter(q => categories.includes(q.kategori) && (level === 0 || q.niva === level));
 }
 
-export function newGame(code, settings, used = []) {
-  return { code, settings, used, phase: 'lobby', teams: [], pins: {}, q: null, nr: 0, endsAt: 0, results: [], winner: null };
+export function newGame(code, settings, used = [], hostId = '') {
+  return { code, settings, used, hostId, phase: 'lobby', teams: [], pins: {}, q: null, nr: 0, endsAt: 0, results: [], winner: null };
 }
 
 export function join(g, id, name) {
   if (typeof id !== 'string' || !/^\w{6,}\.\w{6,}$/.test(id) || typeof name !== 'string') return false;
   name = name.trim().slice(0, 20);
   if (!name || g.teams.length >= MAX_TEAMS || g.teams.some(t => tagOf(t.id) === tagOf(id))) return false;
-  g.teams.push({ id, n: g.teams.length + 1, name, score: 0 });
+  const n = [1, 2, 3, 4, 5, 6, 7, 8].find(n => !g.teams.some(t => t.n === n)); // lägsta lediga färg
+  g.teams.push({ id, n, name, score: 0 });
   return true;
 }
 
@@ -69,6 +70,18 @@ export function reveal(g) {
   const top = Math.max(0, ...g.teams.map(t => t.score));
   const leaders = g.teams.filter(t => t.score === top);
   if (top >= g.settings.target && leaders.length === 1) g.winner = leaders[0].n;
+}
+
+// Nya inställningar för en ny omgång från noll. Lagen är kvar; spelledarens eget lag läggs till eller tas bort.
+export function configure(g, settings, hostName) {
+  const own = g.teams.find(t => t.id === g.hostId), name = hostName.trim().slice(0, 20);
+  if (settings.hostPlays) {
+    if (own && name) own.name = name;
+    else if (!join(g, g.hostId, name)) return false;
+  } else g.teams = g.teams.filter(t => t !== own);
+  g.settings = settings;
+  rematch(g);
+  return true;
 }
 
 export function rematch(g) {

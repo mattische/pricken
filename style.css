@@ -39,6 +39,7 @@ legend { font-weight: 600; padding: 0 0 .4rem; }
 dialog { border: 0; border-radius: 16px; padding: 1.5rem; background: var(--paper); color: var(--ink); width: min(92vw, 26rem); }
 dialog::backdrop { background: #20262bb0; }
 dialog form { margin-top: 1rem; }
+dialog h2 { margin-bottom: .5rem; }
 
 .teams { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .teams li { display: flex; align-items: center; gap: .45rem; padding: .25rem .7rem .25rem .25rem; border: 1px solid var(--line); border-radius: 99px; background: var(--card); max-width: 100%; }
@@ -64,7 +65,9 @@ dialog form { margin-top: 1rem; }
 .zoom button { width: 48px; padding: 0; font-size: 1.5rem; line-height: 1; }
 #game footer { padding: .6rem 1rem max(.75rem, env(safe-area-inset-bottom)); display: grid; gap: .6rem; }
 #game .teams { max-height: 22vh; overflow-y: auto; }
-#showInvite { flex: 0 0 auto; }
+#hostRow { gap: .5rem; }
+#hostRow button { padding: .5rem .75rem; }
+#showInvite, #end { flex: 0 0 auto; }
 
 #summary { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: .75rem; }
 #summary section { display: block; min-width: 0; }

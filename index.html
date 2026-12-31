@@ -25,7 +25,7 @@
 </main>
 
 <main id="setup" class="page" hidden>
-  <h1>Nytt spel</h1>
+  <h1 id="setupTitle">Nytt spel</h1>
   <form id="setupForm">
     <fieldset><legend>Svårighetsgrad</legend><div class="pills">
       <label><input type="radio" name="level" value="1"><span>Lätt</span></label>
@@ -41,7 +41,7 @@
     <label class="check"><input type="checkbox" name="hostPlays"> <span>Jag spelar själv med<small>Annars ser du svaret hela tiden.</small></span></label>
     <label id="hostNameRow" hidden>Ditt namn eller lagnamn <input name="hostName" maxlength="20" autocomplete="off"></label>
     <p id="count" role="status"></p>
-    <button class="primary">Skapa spelet</button>
+    <button id="setupSave" class="primary">Skapa spelet</button>
   </form>
 </main>
 
@@ -62,6 +62,7 @@
     <ul id="lobbyTeams" class="teams"></ul>
     <p id="lobbyStatus" role="status"></p>
     <button id="start" class="primary" hidden>Starta spelet</button>
+    <button id="change" hidden>Ändra inställningar</button>
   </section>
 </main>
 
@@ -83,11 +84,14 @@
       <section><h3>Svaren</h3><ol id="answers"></ol></section>
       <section><h3>Ställning <small id="target"></small></h3><ol id="standings"></ol></section>
     </div>
-    <div class="row" id="hostRow" hidden><button id="hostNext" class="primary"></button><button id="showInvite">Bjud in</button></div>
+    <div class="row" id="hostRow" hidden><button id="hostNext" class="primary"></button><button id="showInvite">Bjud in</button><button id="end">Avsluta</button></div>
   </footer>
 </main>
 
 <dialog id="inviteDialog"><div class="invite" data-invite></div><form method="dialog"><button class="primary">Stäng</button></form></dialog>
+
+<dialog id="endDialog" aria-labelledby="endTitle"><h2 id="endTitle">Avsluta spelet?</h2><p>Poängen nollställs. Lagen är kvar, och du kan ändra inställningarna innan ni börjar om.</p>
+  <form method="dialog"><button class="primary" value="end">Avsluta och ändra inställningar</button><button value="">Fortsätt spela</button></form></dialog>
 
 <script src="vendor/qrcode.js"></script>
 <script type="module" src="js/app.js"></script>

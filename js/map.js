@@ -67,6 +67,7 @@ export class WorldMap {
     this.w = this.c.clientWidth || 1; this.h = this.c.clientHeight || 1;
     this.c.width = this.w * d; this.c.height = this.h * d;
     if (this.fitted) this.fit(this.fitted); else this.move(0, 0);
+    this.paint(); // direkt: ny storlek tömmer ytan, och annars blinkar kartan
   }
   move(dx, dy) {
     this.zoom = Math.min(MAX_ZOOM, Math.max(1, this.zoom));
