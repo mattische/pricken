@@ -24,6 +24,8 @@ map.load().catch(() => notice('Kartan kunde inte laddas. Ladda om sidan.'));
 
 function show(id) { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; }
 function notice(text) { $('notice').textContent = text; $('notice').hidden = !text; }
+const mirror = () => role === 'host' && !!g.mirror && !editing; // mobilen speglas: alla ser den
+const big = () => role === 'tv' || mirror();
 const hostPlays = () => role === 'host' && g.settings.hostPlays;
 const me = () => S?.teams.find(t => myId && t.tag === G.tagOf(myId));
 
@@ -69,7 +71,7 @@ function render() {
   if (S.phase === 'lobby') {
     show('lobby');
     teamList($('lobbyTeams'), S.teams);
-    $('start').hidden = $('change').hidden = role !== 'host';
+    $('lobbyRow').hidden = role !== 'host';
     $('start').disabled = !S.teams.length;
     $('lobbyStatus').textContent = !S.teams.length ? 'Ingen har gått med än.' : role === 'host' ? `${describe(g.settings)} · ${S.seconds} s · först till ${S.target}` : 'Väntar på att spelledaren startar.';
     return;
@@ -77,19 +79,28 @@ function render() {
 
   show('game');
   const winner = S.teams.find(t => t.n === S.winner);
-  // Spelledare som inte spelar ser svaret direkt.
-  const answer = S.answer ?? (role === 'host' && !hostPlays() ? g.q : null);
+  // Spelledare som inte spelar ser svaret direkt, men inte när mobilen speglas så att alla ser.
+  const answer = S.answer ?? (role === 'host' && !hostPlays() && !mirror() ? g.q : null);
   const canPlace = S.phase === 'question' && !!me() && Date.now() < deadline;
   $('category').textContent = `${S.q.kategori} / ${S.q.under} · ${LEVELS[S.q.niva]}`;
   $('question').textContent = S.q.fraga;
   $('answer').hidden = !answer;
   $('answer').textContent = answer ? `Svar: ${answer.svar}` : '';
+  $('credit').hidden = !S.answer?.foto;
+  $('credit').textContent = S.answer?.foto ? `Foto: ${S.answer.foto}` : '';
+  $('pic').hidden = !S.q.bild;
+  $('game').classList.toggle('has-pic', !!S.q.bild);
+  if (S.q.bild && $('pic').dataset.src !== S.q.bild) {
+    $('pic').dataset.src = S.q.bild;
+    for (const img of document.querySelectorAll('#pic img, #picDialog img')) img.src = `bilder/${encodeURIComponent(S.q.bild)}`;
+  }
   $('status').textContent =
     winner ? `🏆 ${winner.name} vinner spelet!` :
     S.phase === 'reveal' ? (S.results.length ? `Närmast: ${S.results.filter(r => r.won).map(r => S.teams.find(t => t.n === r.n).name).join(' och ')}` : 'Ingen satte någon markör.') :
-    S.phase === 'pins' ? (role === 'host' ? 'Tiden är ute.' : role === 'tv' ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
+    S.phase === 'pins' ? (role === 'host' && !mirror() ? 'Tiden är ute.' : big() ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
+    canPlace && mirror() ? (me().placed ? 'Markören är satt.' : 'Tryck på kartan!') :
     canPlace ? (me().placed || myPin ? 'Markören är satt. Tryck på kartan för att flytta den.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :
-    role === 'tv' ? 'Svara i mobilen!' : `Först till ${S.target} poäng vinner.`;
+    big() ? 'Svara i mobilen!' : `Först till ${S.target} poäng vinner.`;
   const revealed = S.phase === 'reveal';
   $('game').classList.toggle('reveal', revealed);
   $('game').classList.toggle('winner', !!winner);
@@ -97,7 +108,7 @@ function render() {
   $('summary').hidden = !revealed;
   $('teams').hidden = revealed;
   if (revealed) summary();
-  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? (role === 'tv' ? '✓' : '✓ klar') : '…']] : []), ['score', `${t.score} p`]]);
+  else teamList($('teams'), S.teams, t => [...(S.phase === 'question' ? [['km', t.placed ? (big() ? '✓' : '✓ klar') : '…']] : []), ['score', `${t.score} p`]]);
   $('hostRow').hidden = role !== 'host';
   $('hostNext').textContent = { question: 'Stoppa tiden', pins: 'Visa svar', reveal: winner ? 'Ny omgång' : 'Nästa fråga' }[S.phase];
 
@@ -175,6 +186,23 @@ $('hostNext').onclick = () => {
   else G.nextQuestion(g, questions, Date.now());
   push();
 };
+// TV-utseendet: på TV:n, och i spelledarens mobil när den speglas dit.
+function setLook() {
+  document.documentElement.classList.toggle('tv', big());
+  document.documentElement.classList.toggle('mirror', mirror());
+  map.big = big();
+  map.resize();
+}
+function setMirror(on) {
+  g.mirror = on;
+  setLook();
+  push();
+  // Android: helskärm och liggande direkt. iPhone kan inte det, där vrider man själv.
+  if (on) document.documentElement.requestFullscreen?.().then(() => screen.orientation.lock('landscape')).catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen();
+}
+for (const b of document.querySelectorAll('.mirrorOff')) b.onclick = () => setMirror(false);
+$('pic').onclick = () => $('picDialog').showModal();
 $('start').onclick = () => { G.nextQuestion(g, questions, Date.now()); push(); };
 $('showInvite').onclick = () => $('inviteDialog').showModal();
 
@@ -234,6 +262,7 @@ $('setupForm').onsubmit = e => {
   }
   if (!g) return host(game);
   editing = false;
+  setLook();
   myId = settings.hostPlays ? g.hostId : null;
   push();
 };
@@ -242,6 +271,7 @@ $('toSetup').onclick = () => openSetup();
 function edit() { // alla andra väntar i lobbyn så länge
   G.rematch(g);
   editing = true;
+  setLook();
   push();
   openSetup(g.settings);
 }
@@ -286,7 +316,7 @@ $('codeForm').onsubmit = e => {
 function setOnline(up) { online = up; lastHeard = Date.now(); }
 
 function enter() {
-  document.documentElement.classList.toggle('tv', role === 'tv');
+  setLook();
   const url = `${location.origin}${location.pathname}#${code}`;
   for (const box of document.querySelectorAll('[data-invite]')) {
     const qr = qrcode(0, 'M');
@@ -306,6 +336,12 @@ function enter() {
         } catch (e) { if (e.name !== 'AbortError') p.textContent = url; }
       };
       box.append(share);
+      if (role === 'host') {
+        const m = document.createElement('button');
+        m.type = 'button'; m.textContent = 'Spegla mobilen till TV:n';
+        m.onclick = () => { $('inviteDialog').close(); setMirror(true); };
+        box.append(m);
+      }
       // Dator kopplad till TV:n: öppna TV-bilden i ett eget fönster att dra dit.
       if (role === 'host' && matchMedia('(hover: hover) and (pointer: fine)').matches) {
         const tv = document.createElement('button');
@@ -316,7 +352,6 @@ function enter() {
     }
   }
   if (role === 'tv') {
-    map.big = true;
     const full = $('fullscreen'), update = () => { full.hidden = !document.fullscreenEnabled || !!document.fullscreenElement; };
     full.onclick = () => document.documentElement.requestFullscreen().catch(() => { full.hidden = true; });
     document.addEventListener('fullscreenchange', update);

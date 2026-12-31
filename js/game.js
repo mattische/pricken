@@ -11,6 +11,9 @@ export function km(a, b) {
   return Math.round(12742 * Math.asin(Math.min(1, Math.sqrt(h))) * 10) / 10;
 }
 
+// Bildfrågor har ofta samma text, så bilden ingår i det som skiljer frågor åt.
+const keyOf = q => q.fraga + (q.bild ?? '');
+
 export function pool(questions, { level, categories }) {
   return questions.filter(q => categories.includes(q.kategori) && (level === 0 || q.niva === level));
 }
@@ -41,16 +44,16 @@ export function placePin(g, id, nr, pin, now) {
 
 export function nextQuestion(g, questions, now, random = Math.random) {
   const all = pool(questions, g.settings);
-  let left = all.filter(q => !g.used.includes(q.fraga));
+  let left = all.filter(q => !g.used.includes(keyOf(q)));
   if (!left.length) { // alla frågor i urvalet är ställda: börja om
-    g.used = g.used.filter(f => !all.some(q => q.fraga === f));
+    g.used = g.used.filter(f => !all.some(q => keyOf(q) === f));
     left = all;
   }
   // Lotta kategori först, så att en stor kategori (Fotboll) inte tränger undan de små.
   const pick = list => list[Math.floor(random() * list.length)];
   const category = pick([...new Set(left.map(q => q.kategori))]);
   g.q = pick(left.filter(q => q.kategori === category));
-  g.used.push(g.q.fraga);
+  g.used.push(keyOf(g.q));
   Object.assign(g, { phase: 'question', nr: g.nr + 1, pins: {}, results: [], endsAt: now + g.settings.seconds * 1000 });
 }
 
@@ -96,9 +99,9 @@ export function publicState(g, now) {
     phase: g.phase, nr: g.nr, target: g.settings.target, seconds: g.settings.seconds, winner: g.winner,
     left: g.phase === 'question' ? Math.max(0, g.endsAt - now) : 0,
     teams: g.teams.map(t => ({ tag: tagOf(t.id), n: t.n, name: t.name, score: t.score, placed: !!g.pins[t.n] })),
-    q: g.q && { fraga: g.q.fraga, kategori: g.q.kategori, under: g.q.under, niva: g.q.niva },
+    q: g.q && { fraga: g.q.fraga, kategori: g.q.kategori, under: g.q.under, niva: g.q.niva, bild: g.q.bild },
     pins: shown || g.phase === 'pins' ? g.pins : {},
-    answer: shown ? { svar: g.q.svar, lat: g.q.lat, lon: g.q.lon } : null,
+    answer: shown ? { svar: g.q.svar, foto: g.q.foto, lat: g.q.lat, lon: g.q.lon } : null,
     results: g.results,
   };
 }

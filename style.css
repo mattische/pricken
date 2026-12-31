@@ -1,4 +1,5 @@
-:root { --paper: #fbf5e6; --ink: #20262b; --soft: #5b625f; --line: #d9ccac; --red: #c81f36; --card: #fffdf6; color-scheme: light; }
+:root { --vh: 1vh; --paper: #fbf5e6; --ink: #20262b; --soft: #5b625f; --line: #d9ccac; --red: #c81f36; --card: #fffdf6; color-scheme: light; }
+@supports (height: 1dvh) { :root { --vh: 1dvh; } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
@@ -97,17 +98,45 @@ h3 small { font-weight: 400; color: var(--soft); }
   #game.reveal #summary { grid-template-columns: 1fr; }
 }
 
+/* Bildfrågor i mobilen */
+#pic { flex: 0 0 24vh; min-height: 0; padding: 0; border: 0; border-radius: 0; background: #20262b; overflow: hidden; }
+#pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+#credit { font-size: .75rem; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#game { position: relative; }
+#game.reveal #pic { position: absolute; right: 1rem; top: max(.6rem, env(safe-area-inset-top)); width: 96px; height: 96px; border-radius: 8px; }
+#game.has-pic.reveal header { padding-right: 7.5rem; min-height: 7.4rem; }
+#game.has-pic.reveal #bar { margin-right: -7.5rem; }
+#picDialog { width: auto; max-width: 96vw; padding: 0; background: #20262b; }
+#picDialog form { margin: 0; }
+#picDialog button { padding: 0; border: 0; background: none; }
+#picDialog img { max-width: 96vw; max-height: 90vh; display: block; }
+@media (min-width: 640px) {
+  #game.reveal #pic { position: static; grid-area: 1 / 1; justify-self: end; margin: .6rem 1rem; }
+}
+@media (orientation: landscape) {
+  #game.has-pic:not(.reveal) { display: grid; grid-template: auto minmax(0, 1fr) auto / 34vw minmax(0, 1fr); }
+  #game.has-pic:not(.reveal) header { grid-column: 1 / -1; }
+  html:not(.tv) #game.has-pic:not(.reveal) footer { grid-column: 1 / -1; }
+}
+
+.mirrorOff, #turn { display: none; }
+#lobbyRow { display: grid; gap: 1rem; }
+.mirror .mirrorOff { display: block; }
+@media (orientation: portrait) {
+  .mirror #turn { display: block; position: fixed; z-index: 5; top: 0; left: 0; right: 0; padding: max(.6rem, env(safe-area-inset-top)) 1rem .6rem; background: #1f5fd0; color: #fff; text-align: center; font-weight: 600; }
+}
+
 /* TV: allt skalar med skärmen och ska gå att läsa från soffan. 1rem = 3,4 % av höjden. */
 @media (orientation: landscape) {
-  .tv { font-size: min(1.9vw, 3.4vh); }
+  .tv { font-size: min(1.9vw, calc(3.4 * var(--vh))); }
   .tv #game { cursor: none; }
   .tv .zoom { display: none; }
 
-  .tv #lobby { max-width: none; height: 100vh; padding: 2vh 4vw; grid-template: 1fr / auto minmax(0, 1fr); align-items: center; gap: 0 5vw; }
+  .tv #lobby { max-width: none; height: calc(100 * var(--vh)); padding: calc(2 * var(--vh)) max(4vw, env(safe-area-inset-right)) calc(2 * var(--vh)) max(4vw, env(safe-area-inset-left)); grid-template: 1fr / auto minmax(0, 1fr); align-items: center; gap: 0 5vw; }
   .tv #lobby h1 { display: none; }
-  .tv .invite { gap: 2vh; }
-  .tv .invite svg { width: min(42vw, 60vh); }
-  .tv .invite b { font-size: 11vh; }
+  .tv .invite { gap: calc(2 * var(--vh)); }
+  .tv .invite svg { width: min(42vw, calc(60 * var(--vh))); }
+  .tv .invite b { font-size: calc(11 * var(--vh)); }
   .tv .invite p { font-size: 1.05rem; line-height: 1.3; max-width: 46vw; color: var(--ink); }
   .tv #lobby h2 { font-size: 2.2rem; }
   .tv #lobbyStatus { font-size: 1.3rem; }
@@ -115,20 +144,22 @@ h3 small { font-weight: 400; color: var(--soft); }
   .tv .teams { gap: .5rem; }
   .tv .teams li { max-width: 48vw; }
 
-  .tv #game header { position: relative; padding: 2vh 2.5vw 0; }
+  .tv #game header { position: relative; padding: calc(2 * var(--vh)) 2.5vw 0; }
+  .tv #game header { display: flex; flex-direction: column; }
+  .tv #question, .tv #answer { margin-bottom: calc(1.5 * var(--vh)); }
   .tv .meta { font-size: 1.05rem; }
   .tv #question { font-size: 2.1rem; line-height: 1.15; }
-  .tv #game:not(.reveal) header { padding-right: 18vw; min-height: 21vh; }
-  .tv #clock { position: absolute; right: 2.5vw; top: 1vh; font-size: 17vh; line-height: 1; min-height: 0; }
+  .tv #game:not(.reveal) header { padding-right: 18vw; min-height: calc(21 * var(--vh)); }
+  .tv #clock { position: absolute; right: 2.5vw; top: calc(1 * var(--vh)); font-size: calc(17 * var(--vh)); line-height: 1; min-height: 0; }
   .tv #clock.low { animation: pulse 1s infinite; }
-  .tv #bar { height: 2vh; margin: 1.5vh -2.5vw 0; }
+  .tv #bar { height: calc(2 * var(--vh)); margin: auto -2.5vw 0; }
   .tv #game:not(.reveal) #bar { margin-right: -18vw; }
-  .tv #game footer { padding: 2vh 1.5vw; gap: 1.5vh; }
+  .tv #game footer { padding: calc(2 * var(--vh)) 1.5vw; gap: calc(1.5 * var(--vh)); }
   /* Lagen i en kolumn till höger, så att kartan får hela höjden. */
-  .tv #game { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 28vw; }
+  .tv #game { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 28vw; }
   .tv #game:not(.reveal) header { grid-column: 1 / -1; }
   .tv #game:not(.reveal) footer { align-content: start; overflow: hidden; }
-  .tv #game .teams { max-height: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8vh; font-size: min(1.1rem, (53vh / var(--rows) - .9vh) / 1.95); }
+  .tv #game .teams { max-height: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(.8 * var(--vh)); font-size: min(1.1rem, (calc(53 * var(--vh)) / var(--rows) - calc(.9 * var(--vh))) / 1.95); }
   .tv #game .teams li { max-width: none; padding: .1em .6em .1em .1em; }
   .tv #game .teams .name { flex: 1; }
   .tv #game .teams .score { font-weight: 700; white-space: nowrap; }
@@ -137,16 +168,33 @@ h3 small { font-weight: 400; color: var(--soft); }
   .tv #game.reveal { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 38vw; }
   .tv #game.reveal header { min-height: 0; }
   .tv #game.reveal #question { font-size: 1.35rem; }
-  .tv #game.reveal #answer { font-size: 2.3rem; line-height: 1.1; margin-top: 1vh; }
-  .tv #game.reveal #bar { height: .6vh; }
+  .tv #game.reveal #answer { font-size: 2.3rem; line-height: 1.1; margin-top: calc(1 * var(--vh)); }
+  .tv #game.reveal #bar { height: calc(.6 * var(--vh)); }
   /* Storleken följer antalet lag, så att allas svar och ställningen alltid får plats. */
-  .tv #game.reveal footer { font-size: min(1.95vw, 4.4vh, 88vh / ((var(--rows) * 2 + 7) * 1.5)); padding: 2.5vh 1.8vw 0; gap: 2vh; overflow: hidden; border-left: .4vw solid var(--line); }
+  .tv #game.reveal footer { font-size: min(1.95vw, calc(4.4 * var(--vh)), calc(88 * var(--vh)) / ((var(--rows) * 2 + 7) * 1.5)); padding: calc(2.5 * var(--vh)) 1.8vw 0; gap: calc(2 * var(--vh)); overflow: hidden; border-left: .4vw solid var(--line); }
   .tv #game.reveal #status { font-size: 1.35em; }
-  .tv #summary { grid-template-columns: minmax(0, 1fr); gap: 2vh; }
-  .tv #summary h3 { font-size: 1.05em; margin-bottom: .6vh; }
+  .tv #summary { grid-template-columns: minmax(0, 1fr); gap: calc(2 * var(--vh)); }
+  .tv #summary h3 { font-size: 1.05em; margin-bottom: calc(.6 * var(--vh)); }
   .tv #summary ol { font-size: 1em; line-height: 1.35; gap: .1em; }
   .tv #summary .n { width: 1.4em; height: 1.4em; }
   .tv #game.winner #status { font-size: 1.6em; padding: .5em .6em; border-radius: .4em; background: var(--red); color: #fff; text-align: center; }
+
+  /* Bildfråga: bilden till vänster, kartan i mitten. När svaret visas ligger bilden uppe vid svaret. */
+  .tv #game.has-pic:not(.reveal) { grid-template: auto minmax(0, 1fr) / 39vw minmax(0, 1fr) 24vw; }
+  .tv #game.has-pic.reveal header { padding-right: 19vw; min-height: calc(27 * var(--vh)); }
+  .tv #game.has-pic.reveal #bar { margin-right: -19vw; }
+  .tv #game.has-pic.reveal #pic { width: 16vw; height: calc(23 * var(--vh)); margin: calc(2 * var(--vh)) 1.5vw; }
+  .tv #credit { font-size: .6rem; }
+
+  /* Speglad mobil: spelledarens knappar får vanlig storlek nere i kartans hörn. */
+  .mirror #hostRow { position: fixed; left: calc(.75rem + env(safe-area-inset-left)); bottom: calc(.75rem + env(safe-area-inset-bottom)); display: flex; opacity: .92; }
+  .mirror #game.has-pic:not(.reveal) #hostRow { left: calc(39vw + .75rem); }
+  .mirror #hostRow button, .mirror #lobbyRow button { flex: none; min-height: 44px; padding: 4px 14px; font-size: 15px; }
+  .mirror #lobbyRow { display: flex; flex-wrap: wrap; }
+  .mirror #showInvite, .mirror .invite button { display: none; }
+  .mirror #lobby section { gap: calc(2 * var(--vh)); }
+  .mirror #lobby .teams { font-size: 1.15rem; }
+  .mirror #lobbyStatus { font-size: 1rem; }
 }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .tv #clock.low { animation: none; } }

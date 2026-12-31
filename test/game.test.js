@@ -115,6 +115,19 @@ test('ny omgång med ändrade inställningar: lagen kvar, poäng noll, värdens 
   assert.equal(g.q.kategori, 'B');
 });
 
+test('bildfrågor med samma text räknas som olika, och fotografen visas först med svaret', () => {
+  const same = ['a.webp', 'b.webp'].map(bild => ({ ...Q[0], bild, foto: 'Foto Grafsson' }));
+  const g = start();
+  G.nextQuestion(g, same, 0); const first = g.q.bild;
+  G.nextQuestion(g, same, 0);
+  assert.notEqual(g.q.bild, first);
+  const s = G.publicState(g, 0);
+  assert.equal(s.q.bild, g.q.bild);
+  assert.ok(!JSON.stringify(s).includes('Grafsson'));
+  G.closeTime(g); G.reveal(g);
+  assert.equal(G.publicState(g, 0).answer.foto, 'Foto Grafsson');
+});
+
 test('MQTT-paket klarar långa och delade meddelanden', () => {
   const body = new Uint8Array(300).fill(7), two = [...packet(0x30, body), ...packet(0xd0, [])];
   const got = [];

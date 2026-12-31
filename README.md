@@ -9,12 +9,13 @@ Sällskapsspel på världskartan. En fråga visas, alla sätter sin markör på 
 1. Spelledaren väljer *Starta ett nytt spel*: svårighetsgrad, kategorier, tid per fråga och poäng för vinst.
 2. De andra skannar QR-koden, öppnar länken eller skriver spelkoden. Varje mobil är en spelare eller ett par och får en egen färg (högst 8).
 3. TV:n: öppna sidan i TV:ns webbläsare (eller en dator på HDMI), skriv koden och välj *Visa på TV*. Spelleder man från en dator finns *Öppna TV-bilden i nytt fönster* vid QR-koden.
+   **Speglar du mobilen till TV:n?** Tryck *Spegla mobilen till TV:n* vid QR-koden och vrid mobilen. Då får mobilen TV-utseendet, och svaret är dolt även för dig tills du visar det.
 4. Tryck på kartan för att sätta markören. Den går att flytta tills tiden är ute.
 5. När tiden är ute syns allas markörer. Spelledaren trycker *Visa svar*. Närmast får 1 poäng, och alla skärmar visar hur nära var och en kom och hur poängen står.
 
 Spelledaren kan när som helst trycka *Avsluta*, ändra inställningarna och börja om med samma lag. I lobbyn finns *Ändra inställningar*.
 
-En spelledare som inte spelar själv ser svaret hela tiden. En som spelar med ser det samtidigt som alla andra.
+En spelledare som inte spelar själv ser svaret hela tiden, utom när mobilen speglas. En som spelar med ser det samtidigt som alla andra.
 
 Spelledarens mobil håller i spelet, så sidan behöver vara öppen där. Laddas den om fortsätter spelet där det var.
 
@@ -35,6 +36,14 @@ Frågorna ligger i `questions/`, en fil per kategori och en rad per fråga:
 | `lat`, `lon` | rätt plats |
 
 Kör `npm run koordinater` så fylls `lat` och `lon` i från Wikipedia, eller skriv dem själv (då behövs inte `plats`). Svaret ska vara en punkt, inte ett helt land.
+
+**Fråga med bild:** lägg bilden i `bilder/` (högst 400 kB) och lägg till två fält:
+
+```json
+{"niva":1,"under":"Personer","fraga":"Var föddes personen på bilden?","bild":"a1b2c3.webp","foto":"Fotografens namn, CC BY-SA 4.0","svar":"…","plats":"Malmö"}
+```
+
+`foto` visas tillsammans med svaret. Använd bara bilder du får publicera, till exempel från [Wikimedia Commons](https://commons.wikimedia.org/), och ge filen ett namn som inte avslöjar svaret. Källor till bilderna som följer med finns i [bilder/KALLOR.md](bilder/KALLOR.md).
 
 **Ny kategori:** skapa `questions/mat.json` med `{"kategori": "Mat", "fragor": [ … ]}` och lägg till `"mat"` i `questions/index.json`. Den dyker upp i spelet av sig själv.
 

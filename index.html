@@ -62,8 +62,7 @@
     <h2>Spelare och lag</h2>
     <ul id="lobbyTeams" class="teams"></ul>
     <p id="lobbyStatus" role="status"></p>
-    <button id="start" class="primary" hidden>Starta spelet</button>
-    <button id="change" hidden>Ändra inställningar</button>
+    <div id="lobbyRow" hidden><button id="start" class="primary">Starta spelet</button><button id="change">Ändra inställningar</button><button class="mirrorOff">Sluta spegla</button></div>
   </section>
 </main>
 
@@ -72,8 +71,10 @@
     <div class="meta"><span id="category"></span><span id="clock" role="timer"></span></div>
     <h2 id="question"></h2>
     <p id="answer" hidden></p>
+    <p id="credit" hidden></p>
     <div id="bar"><i></i></div>
   </header>
+  <button id="pic" aria-label="Visa bilden större" hidden><img alt="Bild till frågan"></button>
   <div id="mapbox">
     <canvas id="map" tabindex="0" role="application" aria-label="Världskarta. Piltangenter flyttar, plus och minus zoomar, Enter sätter markören i mitten."></canvas>
     <div class="zoom"><button id="zoomIn" aria-label="Zooma in">+</button><button id="zoomOut" aria-label="Zooma ut">−</button></div>
@@ -85,11 +86,15 @@
       <section><h3>Svaren</h3><ol id="answers"></ol></section>
       <section><h3>Ställning <small id="target"></small></h3><ol id="standings"></ol></section>
     </div>
-    <div class="row" id="hostRow" hidden><button id="hostNext" class="primary"></button><button id="showInvite">Bjud in</button><button id="end">Avsluta</button></div>
+    <div class="row" id="hostRow" hidden><button id="hostNext" class="primary"></button><button id="showInvite">Bjud in</button><button id="end">Avsluta</button><button class="mirrorOff">Sluta spegla</button></div>
   </footer>
 </main>
 
 <dialog id="inviteDialog"><div class="invite" data-invite></div><form method="dialog"><button class="primary">Stäng</button></form></dialog>
+
+<dialog id="picDialog" aria-label="Bild till frågan"><form method="dialog"><button aria-label="Stäng bilden"><img alt="Bild till frågan"></button></form></dialog>
+
+<p id="turn">Vrid mobilen till liggande läge. Händer inget? Slå av rotationslåset.</p>
 
 <dialog id="endDialog" aria-labelledby="endTitle"><h2 id="endTitle">Avsluta spelet?</h2><p>Poängen nollställs. Lagen är kvar, och du kan ändra inställningarna innan ni börjar om.</p>
   <form method="dialog"><button class="primary" value="end">Avsluta och ändra inställningar</button><button value="">Fortsätt spela</button></form></dialog>
