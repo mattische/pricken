@@ -1,5 +1,5 @@
 // Platt världskarta (Millers projektion) på canvas: bara landsgränser, inga namn.
-const RAD = Math.PI / 180, W = 2 * Math.PI, MAX_ZOOM = 40;
+const RAD = Math.PI / 180, W = 2 * Math.PI, MAX_ZOOM = 500;
 const X = lon => lon * RAD;
 const Y = lat => -1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD));
 const latOf = y => 2.5 * (Math.atan(Math.exp(-0.8 * y)) - Math.PI / 4) / RAD;
