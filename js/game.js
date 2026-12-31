@@ -45,7 +45,10 @@ export function nextQuestion(g, questions, now, random = Math.random) {
     g.used = g.used.filter(f => !all.some(q => q.fraga === f));
     left = all;
   }
-  g.q = left[Math.floor(random() * left.length)];
+  // Lotta kategori först, så att en stor kategori (Fotboll) inte tränger undan de små.
+  const pick = list => list[Math.floor(random() * list.length)];
+  const category = pick([...new Set(left.map(q => q.kategori))]);
+  g.q = pick(left.filter(q => q.kategori === category));
   g.used.push(g.q.fraga);
   Object.assign(g, { phase: 'question', nr: g.nr + 1, pins: {}, results: [], endsAt: now + g.settings.seconds * 1000 });
 }

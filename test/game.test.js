@@ -40,6 +40,15 @@ test('urval på nivå och kategori, och ingen fråga upprepas förrän alla är 
   assert.equal(g.used.length, 1);
 });
 
+test('kategorierna är lika vanliga även när en har många fler frågor', () => {
+  const many = Array.from({ length: 300 }, (_, i) => ({ ...Q[0], fraga: 'stor' + i }));
+  const g = start();
+  G.nextQuestion(g, [...many, Q[2]], 0, () => 0.99);
+  assert.equal(g.q.kategori, 'B');
+  G.nextQuestion(g, [...many, Q[2]], 0, () => 0.99);
+  assert.equal(g.q.kategori, 'A');
+});
+
 test('svar och markörer läcker inte innan de ska visas', () => {
   const g = start();
   G.nextQuestion(g, Q, 0);

@@ -36,6 +36,8 @@ Kör `npm run koordinater` så fylls `lat` och `lon` i från Wikipedia, eller sk
 
 **Ny kategori:** skapa `questions/mat.json` med `{"kategori": "Mat", "fragor": [ … ]}` och lägg till `"mat"` i `questions/index.json`. Den dyker upp i spelet av sig själv.
 
+Kategorierna lottas lika ofta även om de har olika många frågor.
+
 Vid push till `main` testas frågorna. Är något fel publiceras inget, och den gamla versionen ligger kvar.
 
 ## Teknik
