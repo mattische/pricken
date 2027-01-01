@@ -98,8 +98,8 @@ function render() {
   $('status').textContent =
     winner ? `🏆 ${winner.name} vinner spelet!` :
     S.phase === 'reveal' ? (S.results.length ? `Närmast: ${S.results.filter(r => r.won).map(r => S.teams.find(t => t.n === r.n).name).join(' och ')}` : 'Ingen satte någon markör.') :
+    S.teams.every(t => t.done) ? 'Alla har svarat!' :
     S.phase === 'pins' ? (role === 'host' && !mirror() ? 'Tiden är ute.' : big() ? 'Tiden är ute!' : 'Tiden är ute. Spelledaren visar snart svaret.') :
-    S.phase === 'question' && S.teams.every(t => t.done) ? 'Alla har svarat!' :
     inTime && !canPlace ? (mirror() ? 'Du har svarat!' : 'Du har svarat. Väntar på de andra …') :
     canPlace && mirror() ? (me().placed ? 'Markören är satt.' : 'Tryck på kartan!') :
     canPlace ? (me().placed || myPin ? 'Flytta markören om du vill. Tryck på Svara när du är klar.' : 'Tryck på kartan för att sätta din markör. Nyp för att zooma.') :

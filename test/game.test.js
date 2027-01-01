@@ -144,6 +144,18 @@ test('Svara låser markören, kräver en markör och nollställs till nästa fr�
   assert.equal(G.placePin(g, id(1), g.nr, null, 1, true), true); // omladdad sida
 });
 
+test('tiden stoppas först när alla lag har svarat', () => {
+  const g = start(), p = { lat: 1, lon: 1 };
+  G.nextQuestion(g, Q, 0);
+  g.teams.forEach(t => {
+    assert.equal(g.phase, 'question');
+    G.placePin(g, t.id, g.nr, p, 1);
+    assert.equal(g.phase, 'question');
+    assert.equal(G.placePin(g, t.id, g.nr, p, 1, true), true);
+  });
+  assert.equal(g.phase, 'pins');
+});
+
 test('MQTT-paket klarar långa och delade meddelanden', () => {
   const body = new Uint8Array(300).fill(7), two = [...packet(0x30, body), ...packet(0xd0, [])];
   const got = [];

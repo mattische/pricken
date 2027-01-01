@@ -37,7 +37,12 @@ export function placePin(g, id, nr, pin, now, done = false) {
   if (!team || g.phase !== 'question' || nr !== g.nr || now > g.endsAt + GRACE_MS) return false;
   g.done ??= []; // spel sparade före Svara-knappen
   if (g.done.includes(team.n)) return false;
-  const old = g.pins[team.n], finish = () => { if (done) g.done.push(team.n); return !!done; };
+  const old = g.pins[team.n], finish = () => {
+    if (!done) return false;
+    g.done.push(team.n);
+    if (g.teams.every(t => g.done.includes(t.n))) closeTime(g); // alla är klara: ingen behöver vänta
+    return true;
+  };
   if (old && !pin) return finish(); // sidan laddades om efter att markören sattes
   const { lat, lon } = pin ?? {};
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return false;
